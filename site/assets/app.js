@@ -6,12 +6,24 @@
   var btn = document.getElementById("navbtn");
   var sidebar = document.getElementById("sidebar");
   if (btn && sidebar) {
-    btn.addEventListener("click", function () {
-      var open = document.body.classList.toggle("nav-open");
+    var backdrop = document.getElementById("nav-backdrop");
+    function setNav(open) {
+      document.body.classList.toggle("nav-open", open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    btn.addEventListener("click", function () {
+      setNav(!document.body.classList.contains("nav-open"));
     });
     sidebar.addEventListener("click", function (e) {
-      if (e.target.tagName === "A") document.body.classList.remove("nav-open");
+      if (e.target.tagName === "A") setNav(false);
+    });
+    if (backdrop) {
+      backdrop.addEventListener("click", function () {
+        setNav(false);
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") setNav(false);
     });
   }
 
