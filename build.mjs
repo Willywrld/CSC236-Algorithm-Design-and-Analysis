@@ -4,6 +4,7 @@
 
 import { readFile, writeFile, mkdir, cp, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 
 const ROOT = dirname(new URL(import.meta.url).pathname);
@@ -60,7 +61,15 @@ function prevNext(current) {
 }
 
 async function main() {
-  const layout = await readFile(join(ROOT, "site", "templates", "layout.html"), "utf8");
+  const layoutRaw = await readFile(join(ROOT, "site", "templates", "layout.html"), "utf8");
+
+  // Stamp the asset URLs with a hash of their contents, so a changed file is
+  // fetched fresh instead of coming from a browser or CDN cache.
+  const stamp = async (file) =>
+    createHash("sha1").update(await readFile(join(ROOT, "site", "assets", file))).digest("hex").slice(0, 10);
+  const layout = layoutRaw
+    .replace("assets/styles.css", `assets/styles.css?v=${await stamp("styles.css")}`)
+    .replace("assets/app.js", `assets/app.js?v=${await stamp("app.js")}`);
   await rm(DIST, { recursive: true, force: true });
   await mkdir(join(DIST, "assets"), { recursive: true });
   await cp(join(ROOT, "site", "assets"), join(DIST, "assets"), { recursive: true });
