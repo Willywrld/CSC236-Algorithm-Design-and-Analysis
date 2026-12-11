@@ -525,6 +525,17 @@ details.qa-answer > summary:hover { color: var(--brand); }
     min-height: 44px;
     font-size: 12.5px;
   }
+  .navbtn {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 22px;
+  }
+  .btn {
+    min-height: 40px;
+    padding: 8px 16px;
+  }
+  .pager { gap: 10px; }
+  .pager-link { padding: 10px 12px; }
   .content { padding: 24px 18px; }
   .brand { white-space: nowrap; }
   .brand-sub { display: none; }
