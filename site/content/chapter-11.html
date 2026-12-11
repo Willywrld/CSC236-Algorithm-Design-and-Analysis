@@ -1,0 +1,143 @@
+<p class="kicker">Chapter 11 · Study Session 11</p>
+<h1>Recurrences I — the Substitution Method</h1>
+<p class="lead">Guess the answer, then prove it by induction. It is the only one of the three methods that produces a real proof, and 2020/21 Q1(a)(iv) asks for exactly that.</p>
+
+<div class="chips">
+  <span class="tag chapter">What a recurrence is</span>
+  <span class="tag chapter">Guess and prove</span>
+  <span class="tag chapter">Technicalities</span>
+  <span class="tag chapter">Pitfalls</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>Use the substitution method to obtain the asymptotic running time of T(n) = 3T(n/4) + n log n (2 marks in 2020/21, confirmed with the Master Theorem for another 2). Also "define recurrence" and "what technicalities are neglected". Both are below, with the full induction.</p>
+</div>
+
+<h2 id="what">11.1 What a recurrence is</h2>
+<p>A <strong>recurrence</strong> is an equation or inequality that describes a function in terms of its value on smaller inputs. For example, the worst-case running time of merge sort is described by</p>
+<p class="m block">T(n) = 2T(n/2) + Θ(n),  with T(1) = Θ(1)</p>
+<p>whose solution is T(n) = Θ(n log n).</p>
+<p>There are <strong>three methods</strong> for solving recurrences:</p>
+<table>
+  <thead><tr><th>Method</th><th>How it works</th><th>Strength</th></tr></thead>
+  <tbody>
+    <tr><td>Substitution</td><td>Guess a bound, then prove it by mathematical induction (Chapter 11)</td><td>Gives a proof; needs a good guess</td></tr>
+    <tr><td>Recursion tree</td><td>Draw the tree of costs, sum each level, sum the levels (Chapter 12)</td><td>Generates a good guess, easy to see</td></tr>
+    <tr><td>Master</td><td>Compare f(n) with n<sup>log<sub>b</sub>a</sup> in three cases (Chapter 13)</td><td>Fastest; only for T(n) = aT(n/b) + f(n)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="technicalities">11.2 Technicalities we neglect</h2>
+<ul>
+  <li><strong>Integer arguments.</strong> T(n) is only defined when n is an integer, but a recurrence like T(n/2) assumes n/2 is one. We ignore this.</li>
+  <li><strong>Floors and ceilings.</strong> We write T(n/2) instead of T(⌊n/2⌋) or T(⌈n/2⌉).</li>
+  <li><strong>Boundary conditions.</strong> The running time on a constant-size input is a constant, so T(n) = Θ(1) for small n. We usually omit the statement.</li>
+</ul>
+<p>These details are safe to drop because changing T(1) changes the solution by at most a constant factor, and floors and ceilings cannot change the order of growth. Experience tells you when they do matter.</p>
+
+<h2 id="substitution">11.3 The substitution method</h2>
+<p>Two steps:</p>
+<ol>
+  <li><strong>Guess the form</strong> of the solution.</li>
+  <li><strong>Use mathematical induction</strong> to find the constants and show the solution works.</li>
+</ol>
+<p>The name comes from substituting the guessed answer for the function when the inductive hypothesis is applied to smaller values. It can prove either an upper bound or a lower bound. Its weakness: it only works when the guess is easy.</p>
+
+<h3 id="worked1">Worked example 1 — T(n) = 2T(n/2) + n</h3>
+<p><strong>Guess:</strong> T(n) = O(n log n), i.e. T(n) ≤ cn log n for a suitable c &gt; 0.</p>
+<p><strong>Inductive hypothesis:</strong> the bound holds for n/2, so T(n/2) ≤ c(n/2) log(n/2).</p>
+<p><strong>Substitute:</strong></p>
+<p class="m block">T(n) ≤ 2·c(n/2)log(n/2) + n<br>
+= cn log(n/2) + n<br>
+= cn log n − cn log 2 + n<br>
+= cn log n − cn + n<br>
+≤ cn log n          as long as c ≥ 1</p>
+<p><strong>Base case:</strong> with n₀ = 2, T(2) = 2T(1) + 2 = 4 ≤ c·2·log 2 = 2c for c ≥ 2. So the bound holds from n = 2 upward.</p>
+<p><strong>Conclusion:</strong> T(n) = O(n log n). (A matching Ω(n log n) argument from the n term makes it Θ(n log n).)</p>
+
+<h3>Worked example 2 — the boundary condition trap</h3>
+<p>Suppose T(1) = 1 is the only boundary condition. The bound T(n) = cn log n gives T(1) = c·1·log 1 = 0, which contradicts T(1) = 1. The base case of the induction fails.</p>
+<p><strong>The fix:</strong> asymptotic notation only requires the bound for n ≥ n₀. Choose n₀ = 2 and use T(2) and T(3) as the base cases of the proof. From the recurrence, T(2) = 4 and T(3) = 5. Then any c ≥ 2 satisfies T(2) ≤ 2c log 2 and T(3) ≤ 3c log 3. The difficult boundary condition T(1) is removed from the proof, which is legitimate because for n &gt; 3 the recurrence does not use T(1) directly.</p>
+<p>Distinguish carefully: the <em>base case of the recurrence</em> (n = 1) and the <em>base cases of the inductive proof</em> (n = 2, 3) are not the same thing.</p>
+
+<h2 id="guess">11.4 Making a good guess</h2>
+<p>There is no general method; guessing takes experience and sometimes creativity. Four heuristics:</p>
+<ol>
+  <li><strong>Look for a similar recurrence you have seen.</strong> For T(n) = 2T(n/2 + 17) + n, the "+17" cannot change the answer, because both n/2 and n/2 + 17 cut n nearly in half. So guess O(n log n), which is correct.</li>
+  <li><strong>Prove loose bounds first, then narrow them.</strong> Start with Ω(n) (because of the n term) and O(n²), then tighten until they meet at Θ(n log n).</li>
+  <li><strong>Draw a recursion tree</strong> (Chapter 12) to see the shape of the cost.</li>
+  <li><strong>Change variables</strong> to turn a strange recurrence into a familiar one (below).</li>
+</ol>
+
+<h2 id="subtleties">11.5 Subtleties — when the induction will not close</h2>
+<p>Sometimes the guess is right but the algebra fails, because the inductive hypothesis is not strong enough. Consider</p>
+<p class="m block">T(n) = T(⌊n/2⌋) + T(⌈n/2⌉) + 1</p>
+<p>Guess T(n) = O(n), i.e. T(n) ≤ cn. Substituting gives</p>
+<p class="m block">T(n) ≤ c⌊n/2⌋ + c⌈n/2⌉ + 1 = cn + 1</p>
+<p>which does not imply T(n) ≤ cn for any c. Raising the guess to O(n²) works but loses accuracy.</p>
+<p><strong>The fix: subtract a lower-order term.</strong> Guess T(n) ≤ cn − b with b ≥ 0:</p>
+<p class="m block">T(n) ≤ (c⌊n/2⌋ − b) + (c⌈n/2⌉ − b) + 1 = cn − 2b + 1 ≤ cn − b   as long as b ≥ 1</p>
+<p>This feels backwards — if the maths fails, why make the claim smaller? Because induction proves a stronger statement for n by assuming a stronger statement for smaller n.</p>
+
+<h2 id="pitfalls">11.6 Avoiding pitfalls</h2>
+<p>It is easy to "prove" nonsense by applying asymptotic notation loosely. The classic false proof, from the recurrence T(n) = 2T(n/2) + n:</p>
+<p class="m block">T(n) ≤ 2(c⌊n/2⌋) + n ≤ cn + n = O(n)   ✗ WRONG</p>
+<p>Two errors. First, cn + n is not bounded by cn — the extra n was never absorbed. Second, you may not drop the constant inside the induction and then claim O(n); the c must be the <em>same</em> constant throughout. The correct conclusion is O(n log n).</p>
+
+<h2 id="variables">11.7 Changing variables</h2>
+<p>Some recurrences become familiar after an algebraic substitution. Consider</p>
+<p class="m block">T(n) = 2T(√n) + log n</p>
+<p>Let m = log n, so n = 2<sup>m</sup> and √n = 2<sup>m/2</sup>. Then</p>
+<p class="m block">T(2<sup>m</sup>) = 2T(2<sup>m/2</sup>) + m</p>
+<p>Rename S(m) = T(2<sup>m</sup>):</p>
+<p class="m block">S(m) = 2S(m/2) + m</p>
+<p>This is the merge-sort recurrence, so S(m) = O(m log m). Changing back:</p>
+<p class="m block">T(n) = T(2<sup>m</sup>) = S(m) = O(m log m) = O(log n · log log n)</p>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp21-q1aiv">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q1(a)(iv)(i)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">Given the recurrence T(n) = 3T(n/4) + n log n, where log is to base 2, use the substitution method to obtain the asymptotic running time of T(n).</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Guess.</strong> The recursive term has a = 3, b = 4, so n<sup>log₄3</sup> ≈ n<sup>0.793</sup>. The driving cost n log n grows faster than that, so guess</p>
+      <p class="m block">T(n) = O(n log n),  i.e.  T(n) ≤ d·n·log n for some constant d &gt; 0</p>
+      <p><strong>Inductive hypothesis.</strong> For smaller values, T(n/4) ≤ d(n/4)log(n/4).</p>
+      <p><strong>Substitute into the recurrence:</strong></p>
+      <p class="m block">T(n) ≤ 3·d(n/4)log(n/4) + n log n<br>
+= (3d/4)·n·(log n − log 4) + n log n<br>
+= (3d/4)·n log n − (3d/4)·2n + n log n<br>
+= (3d/4)·n log n + n log n − (3d/2)·n</p>
+      <p>We need this to be ≤ d·n log n, which requires</p>
+      <p class="m block">n log n − (3d/2)n ≤ (d/4)·n log n<br>
+⟺ log n − (3d/2) ≤ (d/4)log n<br>
+⟺ (1 − d/4)log n ≤ 3d/2</p>
+      <p>Choose d = 4: the left side becomes 0 ≤ 6, which is true for every n ≥ 2. So the inequality holds for d = 4.</p>
+      <p><strong>Base case.</strong> For n = 4: T(4) = 3T(1) + 4·2 = 3 + 8 = 11 ≤ 4·4·log 4 = 32. True. The bound therefore holds by induction for all n ≥ 4.</p>
+      <p><strong>Lower bound.</strong> The recurrence contains the term n log n itself, and all other terms are positive, so T(n) ≥ n log n, i.e. T(n) = Ω(n log n).</p>
+      <p><strong>Conclusion.</strong></p>
+      <p class="m block">T(n) = Θ(n log n)</p>
+      <p class="markline">Two marks: the guess with the induction step, and the conclusion. Part (ii) of the question confirms the same answer with the Master Theorem (case 3), which you can use as a check.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q1aiv-check">
+  <p class="qa-meta"><span class="tag paper">Cross-check</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">Why must the substitution answer agree with the Master Theorem answer?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Both methods solve the same recurrence, so they must give the same asymptotic order. The Master Theorem with a = 3, b = 4 gives n<sup>log₄3</sup> = n<sup>0.793</sup>; f(n) = n log n is polynomially larger, so case 3 applies (the regularity condition 3(n/4)log(n/4) ≤ (3/4)n log n holds with c = 3/4), giving T(n) = Θ(n log n).</p>
+      <p>If your substitution produced Θ(n²) or Θ(n), the guess was wrong even if the algebra looked right.</p>
+    </div>
+  </details>
+</article>
+
+</div>

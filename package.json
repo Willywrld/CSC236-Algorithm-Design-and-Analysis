@@ -1,0 +1,12 @@
+{
+  "name": "csc236-algorithm-design-and-analysis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CSC 236 (University of Ibadan) chapter-by-chapter exam companion: every chapter explained in plain English with past-paper questions mapped and answered.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node build.mjs && node serve.mjs",
+    "start": "npm run serve"
+  }
+}

@@ -1,0 +1,186 @@
+<p class="kicker">Chapter 9 · Study Session 9</p>
+<h1>Analysing Divide-and-Conquer Algorithms</h1>
+<p class="lead">Build the recurrence, then solve it. Merge sort comes out at Θ(n log n) in every case; quicksort at Θ(n log n) when the splits are balanced and Θ(n²) when they are not.</p>
+
+<div class="chips">
+  <span class="tag chapter">D(n) and C(n)</span>
+  <span class="tag chapter">Merge sort</span>
+  <span class="tag chapter">Quicksort cases</span>
+  <span class="tag chapter">9-to-1 split</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>"Describe how to analyse divide-and-conquer algorithms" (5 marks), "state the general recurrence and explain the terms" (4–6 marks), "analyse the time complexity of merge sort or quicksort using the general recurrence" (4 marks). These are the same question in three costumes, and all three answers are below.</p>
+</div>
+
+<h2 id="general">9.1 The general recurrence</h2>
+<p>A divide-and-conquer algorithm has three steps, so its running time has three parts:</p>
+<p class="m block">T(n) = Θ(1)                          if n ≤ c  (small enough to solve directly)<br>
+T(n) = a·T(n/b) + D(n) + C(n)        otherwise</p>
+<table>
+  <thead><tr><th>Term</th><th>Meaning</th><th>Merge sort</th><th>Quicksort</th></tr></thead>
+  <tbody>
+    <tr><td>a</td><td>Number of subproblems created</td><td>2</td><td>2</td></tr>
+    <tr><td>b</td><td>Factor by which the size shrinks: each subproblem has size n/b</td><td>2</td><td>Depends on the split (2 only if balanced)</td></tr>
+    <tr><td>T(n/b)</td><td>Cost of solving one subproblem recursively</td><td>T(n/2)</td><td>T(q−p) for the two parts</td></tr>
+    <tr><td>D(n)</td><td>Cost of dividing the problem into subproblems</td><td>Θ(1) — the middle index</td><td>Θ(n) — the partition</td></tr>
+    <tr><td>C(n)</td><td>Cost of combining the subproblem answers</td><td>Θ(n) — the merge</td><td>0 — sorted in place</td></tr>
+    <tr><td>Θ(1)</td><td>Base case cost, small n ≤ c</td><td>T(1) = Θ(1)</td><td>T(1) = Θ(1)</td></tr>
+  </tbody>
+</table>
+<p>Mathematical tools — induction, recursion trees, the Master Theorem — are then used to solve the recurrence and bound the algorithm. The manual's short form of the result, for the case D(n) + C(n) = Θ(n), is:</p>
+<table>
+  <thead><tr><th>Relation</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>a &lt; b</td><td>T(n) = Θ(n)</td></tr>
+    <tr><td>a = b</td><td>T(n) = Θ(n log n)</td></tr>
+    <tr><td>a &gt; b</td><td>T(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</td></tr>
+  </tbody>
+</table>
+<p>(log means log to base 2.) For merge sort a = b = 2, so T(n) = Θ(n log n).</p>
+
+<h2 id="mergesort">9.2 Analysis of merge sort</h2>
+<p>The analysis is simplest when n is a power of 2, so that every divide step gives two subsequences of exactly n/2. Merge sort on one element takes constant time. For n &gt; 1:</p>
+<ul>
+  <li><strong>Divide:</strong> only computes the middle index, so <span class="m">D(n) = Θ(1)</span>.</li>
+  <li><strong>Conquer:</strong> two subproblems of size n/2, so the term is <span class="m">2T(n/2)</span> (a = 2).</li>
+  <li><strong>Combine:</strong> the merge takes linear time on the elements being merged, so <span class="m">C(n) = Θ(n)</span>.</li>
+</ul>
+<p>D(n) + C(n) = Θ(1) + Θ(n) = Θ(n). Adding that to the conquer term gives the recurrence for the worst-case running time:</p>
+<p class="m block">T(n) = Θ(1)             if n = 1<br>
+T(n) = 2T(n/2) + Θ(n)   if n &gt; 1</p>
+<p>Solving by induction (or by the Master Theorem, case 2):</p>
+<p class="m block">T(n) = Θ(n log n)</p>
+<p><strong>Why the shape gives log n levels:</strong> the subproblem size goes n → n/2 → n/4 → … → 1, which takes log₂ n halvings. Each level of the recursion does Θ(n) total merging work, and there are log n + 1 levels, so the total is Θ(n) × Θ(log n).</p>
+<p><strong>Consequence.</strong> For large enough inputs, merge sort at Θ(n log n) beats insertion sort at Θ(n²) in the worst case. Note it is Θ(n log n) in the best and average case too — merge sort does not care about the order of the data.</p>
+
+<h2 id="quicksort">9.3 Analysis of quicksort</h2>
+<p>Partitioning A[p…r] costs Θ(n), where n = r − p + 1. The performance then depends entirely on whether the partitioning is <strong>balanced</strong>: if balanced, quicksort runs asymptotically as fast as merge sort; if not, asymptotically as slow as insertion sort.</p>
+
+<h3>9.3.1 Worst case</h3>
+<p>One region has n − 1 elements and the other has 1. Partitioning costs Θ(n) and T(1) = Θ(1), so</p>
+<p class="m block">T(n) = T(n − 1) + Θ(n)</p>
+<p>Expanding: T(n) = Θ(n) + Θ(n−1) + … + Θ(1) = Θ(n²). Or by substitution, guess T(n) = O(n²):</p>
+<p class="m block">T(n) ≤ c(n − 1)² + cn = cn² − 2cn + c + cn ≤ cn²  for c ≥ 1</p>
+<p>So the worst case is <strong>Θ(n²)</strong> — no better than insertion sort. It happens when the input is already sorted (with a first-element or last-element pivot), which is exactly the case insertion sort handles in Θ(n).</p>
+
+<h3>9.3.2 Best case</h3>
+<p>The partition produces two regions of size n/2:</p>
+<p class="m block">T(n) = 2T(n/2) + Θ(n)  ⟹  T(n) = Θ(n log n)</p>
+
+<h3>9.3.3 Average case</h3>
+<p>The average case is much closer to the best case than to the worst case. Suppose the partition always produces a 9-to-1 split, which looks badly unbalanced:</p>
+<p class="m block">T(n) = T(9n/10) + T(n/10) + n  ⟹  T(n) = Θ(n log n)</p>
+<p>Why: the recursion tree has depth log<sub>10/9</sub> n on the small side and log<sub>10</sub> n on the large side, both of which are Θ(log n), and each level costs at most n. Any fixed-proportion split gives Θ(n log n); only a split of 0-and-(n−1) at every level gives Θ(n²).</p>
+
+<h3>Summary table</h3>
+<table>
+  <thead><tr><th>Case</th><th>Split</th><th>Recurrence</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Worst</td><td>(n − 1) and 1</td><td>T(n) = T(n−1) + Θ(n)</td><td>Θ(n²)</td></tr>
+    <tr><td>Best</td><td>n/2 and n/2</td><td>T(n) = 2T(n/2) + Θ(n)</td><td>Θ(n log n)</td></tr>
+    <tr><td>Average</td><td>9n/10 and n/10</td><td>T(n) = T(9n/10) + T(n/10) + n</td><td>Θ(n log n)</td></tr>
+  </tbody>
+</table>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp24-q1c">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q1(c)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Describe how to analyse divide-and-conquer algorithms.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ol>
+        <li><strong>Write the recurrence.</strong> From the three phases: divide into a subproblems of size n/b, solve them recursively, then combine. This gives T(n) = aT(n/b) + D(n) + C(n) for n &gt; c, with the base case T(n) = Θ(1) for n ≤ c.</li>
+        <li><strong>Identify a, b, D(n) and C(n)</strong> for the algorithm in question. For merge sort, a = 2, b = 2, D(n) = Θ(1), C(n) = Θ(n).</li>
+        <li><strong>Simplify.</strong> Combine D(n) + C(n) into one function f(n). For merge sort f(n) = Θ(n).</li>
+        <li><strong>Solve the recurrence</strong> with one of three tools: the substitution method (guess then prove by induction), the recursion-tree method (sum the per-level costs), or the Master Theorem (compare f(n) with n<sup>log<sub>b</sub>a</sup>).</li>
+        <li><strong>Check the base case and the boundary conditions</strong> (floors, ceilings, T(1)), then state the final Θ bound and the case — best, average or worst.</li>
+        <li><strong>Interpret.</strong> Say what the bound means for large n and how it compares with other algorithms for the same problem.</li>
+      </ol>
+      <p class="markline">Five marks: the recurrence (1), identifying the terms (1), simplifying (1), solving with a named method (1), stating the final bound and case (1).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q1d">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q1(d)</span><span class="tag marks">6 marks</span></p>
+  <h3 class="qa-q">State the general recurrence equation for D&amp;C algorithms and explain the terms in the equation.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p class="m block">T(n) = a·T(n/b) + D(n) + C(n)   for n &gt; c,   and   T(n) = Θ(1) for n ≤ c</p>
+      <table>
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>T(n)</td><td>The running time on a problem of size n</td></tr>
+          <tr><td>a</td><td>The number of subproblems the problem is divided into (a ≥ 1)</td></tr>
+          <tr><td>n/b</td><td>The size of each subproblem; b &gt; 1 is the factor by which the size shrinks</td></tr>
+          <tr><td>a·T(n/b)</td><td>The total cost of solving all a subproblems recursively</td></tr>
+          <tr><td>D(n)</td><td>The cost of dividing the problem into subproblems</td></tr>
+          <tr><td>C(n)</td><td>The cost of combining the subproblem solutions into the solution for the original problem</td></tr>
+          <tr><td>c</td><td>The threshold below which the problem is solved directly</td></tr>
+          <tr><td>Θ(1)</td><td>The base-case cost — constant time on a small input</td></tr>
+        </tbody>
+      </table>
+      <p>The recurring cost D(n) + C(n) is often written as one function f(n), giving the compact form T(n) = aT(n/b) + f(n), which is the form the Master Theorem needs.</p>
+      <p><strong>Worked use.</strong> Merge sort: a = 2, b = 2, D(n) = Θ(1), C(n) = Θ(n), so T(n) = 2T(n/2) + Θ(n) = Θ(n log n).</p>
+      <p class="markline">Six marks: the equation (2), then four terms explained (4). Use a table; it is faster to mark.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q4c">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q4(c)</span><span class="tag marks">4 marks</span></p>
+  <h3 class="qa-q">Write down the general recurrence equation for Divide and Conquer algorithms and explain the component terms.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p class="m block">T(n) = Θ(1)                      if n ≤ c<br>
+      T(n) = aT(n/b) + D(n) + C(n)    otherwise</p>
+      <ul>
+        <li><strong>a</strong> — the number of subproblems.</li>
+        <li><strong>n/b</strong> — the size of each subproblem.</li>
+        <li><strong>aT(n/b)</strong> — the recursive cost of solving all the subproblems.</li>
+        <li><strong>D(n)</strong> — the time to divide the problem.</li>
+        <li><strong>C(n)</strong> — the time to combine the answers.</li>
+        <li><strong>Θ(1)</strong> — the constant cost of a small problem, the base case.</li>
+      </ul>
+      <p>When D(n) + C(n) = Θ(n), the manual's three-case result applies: a &lt; b gives Θ(n), a = b gives Θ(n log n), a &gt; b gives Θ(n<sup>log<sub>b</sub>a</sup>).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q4d">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q4(d)</span><span class="tag marks">4 marks</span></p>
+  <h3 class="qa-q">Attempt to analyse the time complexities of either Merge or Quick sort algorithm using the general recurrence equation.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <h4>Option 1: merge sort</h4>
+      <p>Divide: compute the middle index, Θ(1), so D(n) = Θ(1).<br>
+      Conquer: two subproblems of size n/2, so a = 2, b = 2.<br>
+      Combine: merge two sorted halves in Θ(n), so C(n) = Θ(n).</p>
+      <p class="m block">T(n) = Θ(1) if n = 1;  T(n) = 2T(n/2) + Θ(n) if n &gt; 1</p>
+      <p>Solving: each level of the recursion tree costs at most cn, and the tree has log₂ n + 1 levels, so</p>
+      <p class="m block">T(n) = cn·(log n + 1) = Θ(n log n)</p>
+      <p>Since the Θ(n) merge cost does not depend on the order of the data, this holds for the best, average and worst case alike.</p>
+      <h4>Option 2: quicksort</h4>
+      <p>Here the sizes of the parts are not fixed by position but by the pivot. Partitioning costs Θ(n), so D(n) = Θ(n) and C(n) = 0, and the recurrence is</p>
+      <p class="m block">T(n) = T(k) + T(n − 1 − k) + Θ(n),  where k is the number of elements smaller than the pivot</p>
+      <ul>
+        <li>If k = (n − 1)/2 (balanced): T(n) = 2T(n/2) + Θ(n) = Θ(n log n).</li>
+        <li>If k = 0 or k = n − 1 (worst): T(n) = T(n − 1) + Θ(n) = Θ(n²).</li>
+        <li>A fixed 9-to-1 split: T(n) = T(9n/10) + T(n/10) + n = Θ(n log n).</li>
+      </ul>
+      <p class="markline">Four marks: the recurrence with D and C justified (2), the solution with one clear method (2). Pick one sort and do it properly.</p>
+    </div>
+  </details>
+</article>
+
+</div>

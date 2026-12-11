@@ -1,0 +1,254 @@
+<p class="kicker">Chapter 3 · Study Session 3</p>
+<h1>Sorting I — Bubble, Selection, Insertion</h1>
+<p class="lead">The three simple O(n²) sorts. Each is a loop inside a loop, and each is easy to trace by hand, which is exactly what examiners ask for.</p>
+
+<div class="chips">
+  <span class="tag chapter">Why sorting</span>
+  <span class="tag chapter">Bubble sort</span>
+  <span class="tag chapter">Selection sort</span>
+  <span class="tag chapter">Insertion sort</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>Define sorting; give reasons for sorting; explain bubble or selection sort; and the 2024/25 Q3 gives you a routine written as pseudocode and asks seven things about it — purpose, name, layman description, symbols, complexity, behaviour on big data, and a Java implementation worth 5 marks. All seven are answered below.</p>
+</div>
+
+<h2 id="why">3.1 Why sorting matters</h2>
+<p>Many computer scientists consider sorting the most fundamental problem in the study of algorithms. Five reasons:</p>
+<ol>
+  <li><strong>Some applications need it.</strong> Banks must sort cheques by cheque number before printing customer statements.</li>
+  <li><strong>Algorithms use it as a subroutine.</strong> A graphics program that draws layered objects sorts them by an "above" relation so it can paint from bottom to top. Binary search needs a sorted array.</li>
+  <li><strong>It contains many techniques.</strong> The body of sorting algorithms demonstrates most of the important design ideas in the course: divide and conquer, partitioning, recursion, heuristics.</li>
+  <li><strong>We can prove a lower bound for it.</strong> Comparison sorting cannot beat Ω(n log n), and our best algorithms reach Θ(n log n), so we know they are asymptotically optimal.</li>
+  <li><strong>Engineering issues appear.</strong> Cache behaviour, virtual memory, prior knowledge of the keys and the software environment all change which sort is fastest in practice.</li>
+</ol>
+<p><strong>Sorting</strong> means arranging the elements of a list into a defined order — ascending or descending — by comparing them.</p>
+
+<h2 id="bubble">3.2.1 Bubble sort</h2>
+<p><strong>Idea.</strong> Compare each pair of adjacent elements. If they are out of order, swap them. Do this repeatedly, pass after pass. After the first pass the largest element has "bubbled" to the last position; after the second, the second largest is in place; and so on.</p>
+<pre><code>BubbleSort(A, n)
+1  for i ← 1 to n - 1 do
+2      for j ← 1 to n - i do
+3          if A[j] &gt; A[j + 1] then
+4              swap A[j], A[j + 1]</code></pre>
+<p>Pass 1 has n − 1 pairs, pass 2 has n − 2, …, the last pass has 1 pair. So the number of comparisons is</p>
+<p class="m block">(n − 1) + (n − 2) + … + 1 = n(n − 1)/2 = Θ(n²)</p>
+<p>The manual's first version compares A[j] with A[i] and exchanges A[j] with A[j−1]; that version is an <em>exchange sort</em> variant. Both are Θ(n²).</p>
+
+<h3>Trace on [3, 1, 5, 4, 2]</h3>
+<table>
+  <thead><tr><th>Pass</th><th>Comparisons and swaps</th><th>Array after the pass</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>(3,1) swap → (1,3) (3,5) ok (5,4) swap → (4,5) (5,2) swap → (2,5)</td><td>1 3 4 2 5</td></tr>
+    <tr><td>2</td><td>(1,3) ok (3,4) ok (4,2) swap → (2,4)</td><td>1 3 2 4 5</td></tr>
+    <tr><td>3</td><td>(1,3) ok (3,2) swap → (2,3)</td><td>1 2 3 4 5</td></tr>
+    <tr><td>4</td><td>(1,2) ok — no swaps, so the array is sorted</td><td>1 2 3 4 5</td></tr>
+  </tbody>
+</table>
+<p>If a pass makes no swaps, the array is already sorted and you may stop. That "early exit" gives the best case Θ(n).</p>
+
+<h3>Java implementation</h3>
+<pre><code>public static void bubbleSort(int[] A) {
+    int n = A.length;
+    for (int i = 0; i &lt; n - 1; i++) {
+        for (int j = 0; j &lt; n - 1 - i; j++) {
+            if (A[j] &gt; A[j + 1]) {
+                int temp = A[j];
+                A[j] = A[j + 1];
+                A[j + 1] = temp;
+            }
+        }
+    }
+}</code></pre>
+
+<h2 id="selection">3.2.2 Selection sort</h2>
+<p><strong>Idea.</strong> Find the smallest element and exchange it with A[1]. Find the second smallest and exchange it with A[2]. Continue for the first n − 1 positions. After each pass the front of the array is final.</p>
+<pre><code>SelectionSort(A, n)
+1  for i ← 1 to n - 1 do
+2      small ← i
+3      for j ← i + 1 to n do
+4          if A[j] &lt; A[small] then small ← j
+5      swap A[small], A[i]</code></pre>
+<p><strong>Analysis.</strong> The inner loop always runs to the end, whatever the data, so the comparison count is n(n − 1)/2 in the best, average and worst case: <strong>Θ(n²) always</strong>. It makes at most n − 1 swaps, which is the fewest of the three simple sorts — useful when writing is expensive. It is <em>not</em> stable.</p>
+<p>In the manual, indices run from 0: <code>for (i = 0; i &lt; n-1; i++) { small = i; for (j = i+1; j &lt; n; j++) if (A[j] &lt; A[small]) small = j; temp = A[small]; A[small] = A[i]; A[i] = temp; }</code></p>
+
+<h2 id="insertion">3.2.3 Insertion sort</h2>
+<p><strong>Idea.</strong> Sort a hand of cards. Hold a sorted left part and an unsorted right part. Take the next element (the <em>key</em>), shift the bigger sorted elements one place right, and drop the key into the gap.</p>
+<pre><code>InsertionSort(A, n)
+1  for j ← 2 to n do
+2      key ← A[j]
+3      i ← j - 1
+4      while i &gt; 0 and A[i] &gt; key do
+5          A[i + 1] ← A[i]
+6          i ← i - 1
+7      A[i + 1] ← key</code></pre>
+<p>It sorts <em>in place</em>: only one extra variable, no second array.</p>
+<h3>C implementation (from the manual)</h3>
+<pre><code>void insert(int A[], int n) {
+    int i, j, key;
+    for (j = 1; j &lt; n; j++) {
+        key = A[j];
+        i = j - 1;
+        while ((i &gt; -1) &amp;&amp; (A[i] &gt; key)) {
+            A[i + 1] = A[i];
+            i = i - 1;
+        }
+        A[i + 1] = key;
+    }
+}</code></pre>
+<p><strong>Analysis.</strong> Best case (already sorted): one comparison per element, Θ(n). Worst case (reverse sorted): about n²/2 comparisons and shifts, Θ(n²). Average: Θ(n²) too. This is Chapter 8 in full detail.</p>
+
+<h2 id="compare">3.3 The three sorts side by side</h2>
+<table>
+  <thead><tr><th></th><th>Bubble</th><th>Selection</th><th>Insertion</th></tr></thead>
+  <tbody>
+    <tr><td>Best case</td><td>Θ(n) with early exit</td><td>Θ(n²)</td><td>Θ(n)</td></tr>
+    <tr><td>Average</td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(n²)</td></tr>
+    <tr><td>Worst</td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(n²)</td></tr>
+    <tr><td>Swaps</td><td>O(n²)</td><td>O(n) — fewest</td><td>O(n²) shifts</td></tr>
+    <tr><td>Stable</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+    <tr><td>In place</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Good when</td><td>Teaching only</td><td>Writes are expensive</td><td>Data is nearly sorted, or n is small</td></tr>
+  </tbody>
+</table>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="callout box">
+  <div class="box-title">The routine in 2024/25 Q3</div>
+<pre><code>Routine (A) Do
+    for i ← 1 to n Do
+        for j ← (i+1) to n Do
+            if Ai &gt; Aj Do
+                temp ← Aj
+                Aj ← Ai
+                Ai ← temp
+            end if
+        End Do
+    End Do
+End Do</code></pre>
+</div>
+
+<div class="qalist">
+
+<article class="qa" id="pp25-q3a">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q3(a)</span><span class="tag marks">1 mark</span></p>
+  <h3 class="qa-q">What is the purpose of Routine?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Its purpose is to <strong>sort the array A into ascending order</strong> — to arrange the n elements from the smallest to the largest.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q3b">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q3(b)</span><span class="tag marks">1 mark</span></p>
+  <h3 class="qa-q">Give a suitable name to the routine.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Exchange sort</strong>, also called <strong>selection-exchange sort</strong>. It is the bubble-sort family (the manual's "Bubble Sort, version 1"): for each position i it compares A[i] with every later element and swaps whenever a smaller one is found.</p>
+      <p class="markline">"Bubble sort" is accepted; "exchange sort" is the more exact name because it does not compare adjacent pairs.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q3c">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q3(c)</span><span class="tag marks">3 marks</span></p>
+  <h3 class="qa-q">Describe to a layman how the Routine works.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Think of a row of pupils holding cards with numbers on them, and you want them in order from smallest to biggest.</p>
+      <p>Stand at the first pupil. Look at every pupil to the right, one at a time. Whenever you see a number smaller than the one held by the pupil you are standing at, the two pupils swap cards. When you reach the end of the row, the smallest number in the whole row is now with the first pupil, so that pupil is finished and never moves again.</p>
+      <p>Now move one place to the right and repeat: compare with everyone still to the right and swap whenever you find a smaller number. Because the front of the row is already correct and each round fixes one more position, after n − 1 rounds the whole row is in order.</p>
+      <p class="markline">No jargon, no symbols. Talk about "the pupil you are standing at" and "everyone to the right". Three marks: the comparing, the swapping, and the fact that the front becomes final.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q3d">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q3(d)</span><span class="tag marks">1 mark</span></p>
+  <h3 class="qa-q">What do "A" and "←" represent in the Routine?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>A</strong> is the array (the list) being sorted; A<sub>i</sub> means the element at position i, and A<sub>j</sub> the element at position j.</p>
+      <p><strong>←</strong> is the assignment operator: "temp ← A<sub>j</sub>" means "store the value of A<sub>j</sub> in the variable temp". It is not a comparison.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q3e">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q3(e)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">If you were to analyse the runtime complexity of the algorithm using the standard procedure, what would be the time complexity of the Routine? State a cogent reason for your answer.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Time complexity: O(n²)</strong> (more precisely Θ(n²) in all cases).</p>
+      <p><strong>Reason.</strong> There are two nested loops. The outer loop runs n − 1 times. For a fixed i, the inner loop runs from i + 1 to n, that is n − i times, with a constant amount of work per iteration. Adding up:</p>
+      <p class="m block">(n − 1) + (n − 2) + … + 1 = n(n − 1)/2 = (n² − n)/2</p>
+      <p>Drop the lower-order term and the constant factor (Big-O rules), and the result is n². The number of comparisons does not depend on the data, only on n, so the best, average and worst case are all Θ(n²).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q3f">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q3(f)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">What is the practical behaviour of this Routine when the size of data is large?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ul>
+        <li>It becomes <strong>very slow</strong>: quadruple the data and the time goes up about sixteen times (n² growth).</li>
+        <li>Concretely, 10 000 items need about 50 million comparisons; 100 000 items need about 5 000 million.</li>
+        <li>It makes <strong>many swaps</strong> — up to n² of them — and each swap costs three assignments, so the constant factor is large compared with selection sort.</li>
+        <li>It is <strong>not used in practice</strong> for large data. Merge sort, quicksort or heapsort at Θ(n log n) are used instead; the simple sorts are kept for small n and for teaching.</li>
+      </ul>
+      <p class="markline">Two marks: the growth effect (2) and the practical consequence (what to use instead).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q3g">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q3(g)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Implement the Routine using a Java syntax only.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Java arrays are indexed from 0, so the loops run from 0 to n − 2 and from i + 1 to n − 1.</p>
+<pre><code>public class ExchangeSort {
+
+    // Sorts array A into ascending order.
+    public static void sort(int[] A) {
+        int n = A.length;
+        for (int i = 0; i &lt; n - 1; i++) {          // first position
+            for (int j = i + 1; j &lt; n; j++) {      // every later position
+                if (A[i] &gt; A[j]) {
+                    int temp = A[j];               // swap A[i] and A[j]
+                    A[j] = A[i];
+                    A[i] = temp;
+                }
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] data = {5, 2, 9, 1, 5, 6};
+        sort(data);
+        for (int value : data) {
+            System.out.print(value + " ");
+        }
+        System.out.println();     // prints: 1 2 5 5 6 9
+    }
+}</code></pre>
+      <p><strong>Marks come from:</strong> correct class and method structure, correct loop bounds, correct three-line swap using a temporary variable, and a main method that shows the routine working.</p>
+      <p class="markline">Do not write pseudocode in this part. The question says Java syntax only, so every line must compile as Java.</p>
+    </div>
+  </details>
+</article>
+
+</div>

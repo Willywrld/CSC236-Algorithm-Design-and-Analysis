@@ -1,0 +1,150 @@
+<p class="kicker">Revision tool</p>
+<h1>One-page cheat sheet</h1>
+<p class="lead">Everything you must be able to write from memory. Print this page (Ctrl/Cmd + P) and read it the morning of the exam.</p>
+
+<h2 id="definitions">Definitions the examiner asks for</h2>
+<table>
+  <thead><tr><th>Term</th><th>Model answer</th></tr></thead>
+  <tbody>
+    <tr><td>Algorithm</td><td>A finite set of unambiguous instructions that, when followed, transforms zero or more inputs into one or more outputs and always terminates.</td></tr>
+    <tr><td>Correct algorithm</td><td>For every input instance it halts and produces the correct output. An incorrect algorithm may not halt, or may halt with a wrong answer.</td></tr>
+    <tr><td>Efficient algorithm</td><td>An algorithm with a low order of growth (low time complexity) that solves the problem as well as any known algorithm can, without excessive constants.</td></tr>
+    <tr><td>Time complexity T(n)</td><td>The number of basic operations (steps) executed as a function of input size n.</td></tr>
+    <tr><td>Space complexity S(n)</td><td>The memory an algorithm needs as a function of input size n.</td></tr>
+    <tr><td>Worst case T<sub>max</sub>(n)</td><td>Maximum running time over all inputs of size n.</td></tr>
+    <tr><td>Best case T<sub>min</sub>(n)</td><td>Minimum running time over all inputs of size n.</td></tr>
+    <tr><td>Average case T<sub>avg</sub>(n)</td><td>Running time averaged over all inputs of size n, assuming each is equally likely.</td></tr>
+    <tr><td>Order of growth</td><td>The rate at which running time grows as n grows; only the leading term matters, without its constant.</td></tr>
+    <tr><td>Recurrence</td><td>An equation or inequality that describes a function in terms of its value on smaller inputs.</td></tr>
+    <tr><td>Recursion</td><td>A technique where a function calls itself on a smaller instance until a base case is reached.</td></tr>
+    <tr><td>Backtracking</td><td>A methodical, depth-first way of trying sequences of decisions, undoing a choice when it fails, until one sequence works.</td></tr>
+    <tr><td>Stable sort</td><td>A sort that keeps equal elements in their original relative order.</td></tr>
+    <tr><td>In-place sort</td><td>A sort that uses only O(1) extra memory beyond the array itself.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="complexities">Complexities you must know cold</h2>
+<table>
+  <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Extra space</th><th>Stable?</th></tr></thead>
+  <tbody>
+    <tr><td>Bubble sort</td><td>Θ(n) with early exit</td><td>Θ(n²)</td><td>Θ(n²)</td><td>O(1)</td><td>Yes</td></tr>
+    <tr><td>Selection sort</td><td>Θ(n²)</td><td>Θ(n²)</td><td>Θ(n²)</td><td>O(1)</td><td>No</td></tr>
+    <tr><td>Insertion sort</td><td>Θ(n)</td><td>Θ(n²)</td><td>Θ(n²)</td><td>O(1)</td><td>Yes</td></tr>
+    <tr><td>Merge sort</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n)</td><td>Yes</td></tr>
+    <tr><td>Quicksort</td><td>Θ(n log n)</td><td>Θ(n log n)</td><td>Θ(n²)</td><td>O(log n) stack</td><td>No</td></tr>
+    <tr><td>Linear search</td><td>Θ(1)</td><td>Θ(n)</td><td>Θ(n)</td><td>O(1)</td><td>—</td></tr>
+    <tr><td>Binary search</td><td>Θ(1)</td><td>Θ(log n)</td><td>Θ(log n)</td><td>O(1) iterative</td><td>—</td></tr>
+    <tr><td>Ternary search</td><td>Θ(1)</td><td>Θ(log<sub>3</sub> n)</td><td>Θ(log<sub>3</sub> n)</td><td>O(log<sub>3</sub> n) stack</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h2 id="recurrences">Recurrences on sight</h2>
+<table>
+  <thead><tr><th>Recurrence</th><th>Solution</th><th>Comes from</th></tr></thead>
+  <tbody>
+    <tr><td>T(n) = T(n−1) + Θ(n)</td><td>Θ(n²)</td><td>Quicksort, worst case</td></tr>
+    <tr><td>T(n) = 2T(n/2) + Θ(n)</td><td>Θ(n log n)</td><td>Merge sort, balanced quicksort</td></tr>
+    <tr><td>T(n) = T(9n/10) + T(n/10) + n</td><td>Θ(n log n)</td><td>Quicksort, 9-to-1 split</td></tr>
+    <tr><td>T(n) = 3T(n/4) + n log n</td><td>Θ(n log n)</td><td>Master Theorem case 3</td></tr>
+    <tr><td>T(n) = 2T(n/2) + n log n</td><td>Θ(n log² n)</td><td>Master Theorem gap — use the recursion tree</td></tr>
+    <tr><td>T(n) = T(2n/3) + 1</td><td>Θ(log n)</td><td>Master Theorem case 2</td></tr>
+  </tbody>
+</table>
+
+<h2 id="master">Master Theorem — the whole thing in one box</h2>
+<div class="box">
+  <p>For <span class="m">T(n) = aT(n/b) + f(n)</span> with <span class="m">a ≥ 1</span>, <span class="m">b &gt; 1</span>, compare <span class="m">f(n)</span> with <span class="m">n<sup>log<sub>b</sub>a</sup></span>:</p>
+  <ol>
+    <li><strong>Case 1</strong> — f(n) is polynomially smaller: <span class="m">f(n) = O(n<sup>log<sub>b</sub>a − ε</sup>)</span> for some ε &gt; 0. Then <span class="m">T(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</span>. Leaves dominate.</li>
+    <li><strong>Case 2</strong> — same size: <span class="m">f(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</span>. Then <span class="m">T(n) = Θ(n<sup>log<sub>b</sub>a</sup> log n)</span>. Every level costs the same.</li>
+    <li><strong>Case 3</strong> — f(n) is polynomially larger and regular: <span class="m">f(n) = Ω(n<sup>log<sub>b</sub>a + ε</sup>)</span> and <span class="m">a·f(n/b) ≤ c·f(n)</span> for some c &lt; 1. Then <span class="m">T(n) = Θ(f(n))</span>. The root dominates.</li>
+  </ol>
+  <p><strong>Gap:</strong> if f(n) is smaller or larger than n<sup>log<sub>b</sub>a</sup> but not <em>polynomially</em> so (for example f(n) = n log n against n<sup>log<sub>2</sub>2</sup> = n), the theorem does not apply.</p>
+</div>
+
+<h2 id="notation">The five notations</h2>
+<table>
+  <thead><tr><th>Notation</th><th>Meaning</th><th>Formal condition</th><th>Limit test</th></tr></thead>
+  <tbody>
+    <tr><td>Θ(g(n))</td><td>Tight bound, above and below</td><td>c₁g(n) ≤ f(n) ≤ c₂g(n)</td><td>f/g → positive constant</td></tr>
+    <tr><td>O(g(n))</td><td>Upper bound (worst case)</td><td>0 ≤ f(n) ≤ c·g(n)</td><td>f/g → constant or 0</td></tr>
+    <tr><td>Ω(g(n))</td><td>Lower bound (best case)</td><td>0 ≤ c·g(n) ≤ f(n)</td><td>f/g → positive constant or ∞</td></tr>
+    <tr><td>o(g(n))</td><td>Upper bound, not tight</td><td>f(n) &lt; c·g(n) for <em>all</em> c &gt; 0</td><td>f/g → 0</td></tr>
+    <tr><td>ω(g(n))</td><td>Lower bound, not tight</td><td>c·g(n) &lt; f(n) for <em>all</em> c &gt; 0</td><td>f/g → ∞</td></tr>
+  </tbody>
+</table>
+<p>All five hold for all <span class="m">n ≥ n₀</span>, for some constant n₀.</p>
+
+<h2 id="bigo-rules">Big-O rules</h2>
+<ol>
+  <li>Constants become 1: <span class="m">O(c) = O(1)</span>.</li>
+  <li>Drop multipliers: <span class="m">O(3n) = O(n)</span>.</li>
+  <li>Sequential work adds, so take the maximum: <span class="m">O(n) + O(n²) = O(n²)</span>.</li>
+  <li>Nested work multiplies: <span class="m">O(n) × O(n) = O(n²)</span>.</li>
+  <li>Keep only the leading term: <span class="m">3n² + 10n + 10 = O(n²)</span>.</li>
+</ol>
+
+<h2 id="growth">Growth order, slowest to fastest</h2>
+<p><span class="m">1 &lt; log n &lt; √n &lt; n &lt; n log n &lt; n² &lt; n³ &lt; 2<sup>n</sup> &lt; n!</span></p>
+
+<h2 id="templates">Algorithm templates to memorise</h2>
+
+<h3>Maximum and minimum in one pass</h3>
+<pre><code>MaxMin(A, n)
+1  max ← A[1];  min ← A[1]
+2  for i ← 2 to n do
+3      if A[i] &gt; max then max ← A[i]
+4      if A[i] &lt; min then min ← A[i]
+5  return max, min</code></pre>
+<p>Two comparisons per element, so Θ(n) time and Θ(1) extra space.</p>
+
+<h3>Linear search</h3>
+<pre><code>LinearSearch(A, n, x)
+1  for i ← 1 to n do
+2      if A[i] = x then return i
+3  return 0        // not found</code></pre>
+
+<h3>Binary search (iterative)</h3>
+<pre><code>BinarySearch(A, n, x)      // A is sorted
+1  L ← 1;  u ← n
+2  while L ≤ u do
+3      mid ← ⌊(L + u)/2⌋
+4      if A[mid] = x then return mid
+5      else if A[mid] &lt; x then L ← mid + 1
+6      else u ← mid − 1
+7  return 0</code></pre>
+
+<h3>Partition (first element as pivot)</h3>
+<pre><code>Partition(A, p, r)
+1  x ← A[p]                 // pivot
+2  i ← p;  j ← r
+3  while i &lt; j do
+4      while A[j] &gt; x do j ← j − 1
+5      while A[i] ≤ x do i ← i + 1
+6      if i &lt; j then swap A[i], A[j]
+7  swap A[p], A[j]          // pivot into its final place
+8  return j</code></pre>
+
+<h3>Quicksort</h3>
+<pre><code>Quicksort(A, p, r)
+1  if p &lt; r then
+2      q ← Partition(A, p, r)
+3      Quicksort(A, p, q − 1)
+4      Quicksort(A, q + 1, r)</code></pre>
+
+<h3>Merge sort</h3>
+<pre><code>MergeSort(A, p, r)
+1  if p &lt; r then
+2      q ← ⌊(p + r)/2⌋
+3      MergeSort(A, p, q)
+4      MergeSort(A, q + 1, r)
+5      Merge(A, p, q, r)     // Θ(n) merging step</code></pre>
+
+<h2 id="exam-moves">Five exam moves that always gain marks</h2>
+<ol>
+  <li><strong>Name the paradigm.</strong> "This is a divide-and-conquer algorithm because it makes two recursive calls on halves."</li>
+  <li><strong>State the recurrence before solving it.</strong> T(n) = 2T(n/2) + Θ(n) earns a mark by itself.</li>
+  <li><strong>Say D(n) and C(n).</strong> Divide cost and combine cost. Most recurrences are just D + C plus the recursive part.</li>
+  <li><strong>Give the case number.</strong> "log₂9 = 2, f(n) = n = O(n<sup>2−1</sup>), so case 1 gives Θ(n²)."</li>
+  <li><strong>State the base case.</strong> T(1) = Θ(1). Never leave a recurrence without it.</li>
+</ol>

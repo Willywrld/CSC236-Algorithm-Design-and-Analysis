@@ -1,0 +1,144 @@
+<p class="kicker">Chapter 6 · Study Session 6</p>
+<h1>Analysis of Algorithms</h1>
+<p class="lead">What we measure, why we measure it, and why we usually measure the worst case. This chapter turns "the program is slow" into "T(n) = Θ(n²)".</p>
+
+<div class="chips">
+  <span class="tag chapter">Runtime analysis</span>
+  <span class="tag chapter">Time vs space</span>
+  <span class="tag chapter">Best / worst / average</span>
+  <span class="tag chapter">Why worst case</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>Define runtime analysis; explain the time and space trade-off; define T<sub>max</sub>, T<sub>min</sub> and T<sub>avg</sub>; justify worst-case analysis (7 marks in 2024/25); and explain why we do not time algorithms with the computer's clock (2 marks in 2023/24). All four are answered below.</p>
+</div>
+
+<h2 id="runtime">6.1 Runtime analysis</h2>
+<p><strong>Analysis of an algorithm</strong> means predicting the resources the algorithm requires. Sometimes memory, communication bandwidth or hardware is the main concern, but most often it is <strong>computational time</strong>.</p>
+<p>By analysing several candidate algorithms for a problem, you can identify the most efficient one and discard the inferior ones before writing a line of code.</p>
+<p>To analyse a program you group its inputs by <em>size</em>. What counts as size varies:</p>
+<ul>
+  <li>Sorting: the number of elements to be sorted.</li>
+  <li>Solving n linear equations in n unknowns: n.</li>
+  <li>String processing: the length of the string.</li>
+  <li>Searching: the number of elements in the array, or the number of bits needed to represent them.</li>
+</ul>
+<p>Whatever you choose, the behaviour of the algorithm must actually depend on it.</p>
+
+<h2 id="running-time">6.2 Running time</h2>
+<p>We use a function <strong>T(n)</strong> for the number of units of time an algorithm takes on an input of size n. That is the <em>running time</em>.</p>
+<p>If T(n) = cn for some constant c, the running time is proportional to the input size and the algorithm is called <em>linear</em>. The unit of T(n) can be statements executed or seconds on a standard machine. Usually we leave the unit unspecified, because only the growth of T(n) matters, up to an unknown constant factor.</p>
+<table>
+  <thead><tr><th>Symbol</th><th>Meaning</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td>T<sub>max</sub>(n)</td><td>Worst-case time: the maximum over all inputs of size n</td><td>The default in this course</td></tr>
+    <tr><td>T<sub>min</sub>(n)</td><td>Best-case time: the minimum over all inputs of size n</td><td>Rarely informative</td></tr>
+    <tr><td>T<sub>avg</sub>(n)</td><td>Average-case time over all inputs of size n</td><td>Most realistic, hardest to compute</td></tr>
+  </tbody>
+</table>
+<p>The average case assumes that all inputs of size n are equally likely, which may not be true in practice.</p>
+
+<h2 id="space">6.3 Time and space complexity</h2>
+<p>The real time in seconds and memory in bytes depend on the machine's architecture, instruction set and clock speed. Two computers give two different answers for the same program, so those numbers cannot compare algorithms. We therefore use an abstract model, independent of any real computer:</p>
+<ul>
+  <li><strong>Input size n:</strong> a measure of the quantity of input data. Strictly it is the number of bits or bytes needed to represent the input.</li>
+  <li><strong>Time complexity T(n):</strong> the time an algorithm needs to finish, as a function of n. Equivalently, the number of primitive operations or steps executed.</li>
+  <li><strong>Space complexity S(n):</strong> the memory an algorithm needs, as a function of n.</li>
+</ul>
+<p>We assume each line of pseudocode costs a constant C<sub>i</sub>, and that one execution of line i takes C<sub>i</sub> time. Different lines may have different constants, but the constants do not change with n.</p>
+
+<h3>The time–space trade-off</h3>
+<p><strong>Time and space are the two resources.</strong> Time complexity counts the operations; space complexity counts the memory cells. They are usually opposed: you can often make an algorithm faster by letting it use more memory, or smaller by letting it do more work.</p>
+<table>
+  <thead><tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Which side of the trade</th></tr></thead>
+  <tbody>
+    <tr><td>Merge sort</td><td>Θ(n log n)</td><td>Θ(n) extra array</td><td>Buys guaranteed speed with memory</td></tr>
+    <tr><td>Quicksort</td><td>Θ(n log n) average, Θ(n²) worst</td><td>O(log n) stack</td><td>Buys low memory with a worst-case risk</td></tr>
+    <tr><td>Fibonacci with a table</td><td>Θ(n)</td><td>Θ(n)</td><td>Buys speed with a cache</td></tr>
+    <tr><td>Fibonacci naive recursion</td><td>O(φ<sup>n</sup>)</td><td>O(n) stack</td><td>Buys no memory with enormous time</td></tr>
+    <tr><td>Binary search, iterative</td><td>Θ(log n)</td><td>Θ(1)</td><td>Best of both, because the array is pre-sorted</td></tr>
+  </tbody>
+</table>
+<p>The pre-sorting in that last row is itself the trade: sorting once costs Θ(n log n) time (and Θ(n) extra space for merge sort, or O(1) for an in-place sort), and every later search becomes Θ(log n) instead of Θ(n).</p>
+
+<h2 id="worst">6.4 Worst-case analysis</h2>
+<p>Most algorithms do not behave the same on all inputs. Three cases are recognised: best, worst and average. Consider linear search on n elements:</p>
+<ul>
+  <li><strong>Best:</strong> the key is the first element — one comparison.</li>
+  <li><strong>Worst:</strong> the key is the last element or absent — n comparisons.</li>
+  <li><strong>Average:</strong> about n/2 comparisons.</li>
+</ul>
+
+<h3>Four reasons we analyse the worst case</h3>
+<ol>
+  <li><strong>It happens often.</strong> The worst case of a search is "the item is not there", which happens constantly in database work.</li>
+  <li><strong>The best case says little.</strong> Nearly every search finds the item in one comparison at best, so analysing it tells you nothing about which algorithm is better.</li>
+  <li><strong>The average case is hard.</strong> You rarely know the real distribution of inputs, so an average-case figure is often a guess dressed as a number.</li>
+  <li><strong>It is an upper bound.</strong> A worst-case bound guarantees the algorithm never does worse than that, so every other case is at least as good. For a system that must not fail, this is the guarantee you need.</li>
+</ol>
+<p>There are exceptions. When the input is known to be random, or the algorithm is randomized (quicksort with a random pivot), the average case is the honest measure, and probability makes the worst case vanishingly unlikely.</p>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp21-q1aiii">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q1(a)(iii)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">Space and time are the relative terms used to describe efficiency of algorithms. What is the trade-off between the two terms?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Time efficiency</strong> is measured by time complexity T(n): the number of operations as a function of input size. <strong>Space efficiency</strong> is measured by space complexity S(n): the memory cells needed as a function of input size.</p>
+      <p><strong>The trade-off.</strong> You can usually exchange one for the other:</p>
+      <ul>
+        <li><strong>Spend space to save time.</strong> Merge sort uses a Θ(n) temporary array so that it can merge and finish in Θ(n log n); a lookup table turns exponential Fibonacci recursion into Θ(n); caching and indexing speed up databases at the cost of memory.</li>
+        <li><strong>Spend time to save space.</strong> Quicksort sorts in place with O(log n) stack, but pays with a Θ(n²) worst case; bubble sort needs no extra array but is slow.</li>
+      </ul>
+      <p>The designer picks the balance that fits the machine: plenty of memory means a faster algorithm is affordable; tight memory means an in-place algorithm is necessary.</p>
+      <p class="markline">Two marks: define both, then give the exchange in one direction with an example.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q4d">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q4(d)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">Why are running times of algorithms not based on computer system's generated times?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ul>
+        <li>The measured time depends on the machine: processor speed, memory hierarchy, compiler, operating system, and what else is running at that moment. The same program gives different times on different machines, so no comparison is reliable.</li>
+        <li>It depends on the particular input and on the language used, not on the algorithm.</li>
+        <li>The trend we care about — how the work grows as n becomes very large — cannot be seen by timing small cases on one computer.</li>
+      </ul>
+      <p>We therefore count <strong>basic operations</strong> as a function of input size, which is machine-independent, and report the order of growth (Θ, O, Ω).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q2b">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q2(b)</span><span class="tag marks">7 marks</span></p>
+  <h3 class="qa-q">What is the significance of analysing the worst-case running time of an algorithm?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>What it is.</strong> The worst-case running time T<sub>max</sub>(n) is the maximum number of basic operations over all inputs of size n. It answers the question "how bad can this get?".</p>
+      <p><strong>Why it is significant.</strong></p>
+      <ol>
+        <li><strong>It is a guarantee.</strong> Because it is an upper bound, the algorithm will never be slower than this on any input of that size. A system with real-time or service-level requirements needs that promise, not a hopeful average.</li>
+        <li><strong>The worst case happens in practice.</strong> In searching, the worst case is "item not found", which is common in databases. In quicksort with a first-element pivot, the worst case is "the data is already sorted", which is also common.</li>
+        <li><strong>The best case is uninformative.</strong> Almost every search finds its key in one comparison at best, so the best case cannot separate algorithms.</li>
+        <li><strong>The average case is hard to compute</strong> and needs an assumption about the distribution of inputs, which is often unknown.</li>
+        <li><strong>It allows fair comparison.</strong> Two algorithms can be ranked by their worst-case order of growth, for example Θ(n log n) merge sort against Θ(n²) insertion sort, without depending on hardware or data.</li>
+        <li><strong>It exposes weaknesses.</strong> Knowing that quicksort degrades to Θ(n²) on sorted input is what motivates randomised or median-of-three pivots.</li>
+        <li><strong>It scales.</strong> The order of growth tells you how the algorithm behaves when the data becomes ten or a hundred times larger, which is exactly the design question.</li>
+      </ol>
+      <p><strong>Limitation.</strong> Worst-case analysis can be pessimistic. For randomized algorithms, or when the input is known to be random, the average case is more realistic — which is why quicksort is still used in practice despite its Θ(n²) worst case.</p>
+      <p class="markline">Seven marks: the definition (2) and five distinct reasons (5). Number them so the marker can count.</p>
+    </div>
+  </details>
+</article>
+
+</div>

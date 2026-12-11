@@ -1,0 +1,332 @@
+<p class="kicker">Chapter 1 · Study Session 1</p>
+<h1>Meaning, Importance and Types of Algorithms</h1>
+<p class="lead">This chapter defines the word "algorithm", explains when an algorithm is correct and when it is efficient, and lists the eight families of algorithms the course uses for the rest of the semester.</p>
+
+<div class="chips">
+  <span class="tag chapter">Definitions</span>
+  <span class="tag chapter">Correctness</span>
+  <span class="tag chapter">8 algorithm types</span>
+  <span class="tag chapter">Writing algorithms</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>Every paper opens with this chapter: "define algorithm", "give its characteristics", "list and explain the categories", "why do we study algorithms". The 2020/21 paper also gives five marks each for writing four small algorithms (Q2). Those four answers are below, word for word usable in the exam.</p>
+</div>
+
+<h2 id="definition">1.1 What an algorithm is</h2>
+<p>An <strong>algorithm</strong> is a well-defined computational procedure. It takes some value, or set of values, as <em>input</em> and produces some value, or set of values, as <em>output</em>. In one line: <strong>an algorithm is a sequence of computational steps that transforms an input into an output.</strong></p>
+<p>You can also view an algorithm as a <em>tool for solving a well-specified computational problem</em>. The problem statement says what relationship the input and the output must satisfy. The algorithm says how to achieve it.</p>
+
+<h3>The characteristics every algorithm must have</h3>
+<p>An algorithm is a finite set of instructions that, if followed, accomplishes a particular task. Every valid algorithm satisfies all of these:</p>
+<ol>
+  <li><strong>Finiteness.</strong> It must terminate after a finite number of steps. There is no infinite sequence of steps (this is the halting problem).</li>
+  <li><strong>Definiteness (unambiguity).</strong> Every instruction is clear and precise. There is exactly one meaning and one action per step.</li>
+  <li><strong>Input.</strong> Zero or more input values are supplied.</li>
+  <li><strong>Output.</strong> One or more output values are produced.</li>
+  <li><strong>Effectiveness (feasibility).</strong> Each step is basic enough to be carried out in a finite time by the specified computational device. Atomic steps take constant time.</li>
+  <li><strong>Generality.</strong> It solves the problem for a whole class of inputs, not just one special case.</li>
+</ol>
+<p>An algorithm can be specified in English, as a computer program, or even as a hardware design. The only requirement is that the specification gives a precise description of the procedure to be followed. A computer needs it in a programming language before it can execute it.</p>
+
+<h3>How an algorithm works — the largest-number example</h3>
+<p>Take an unsorted list L of numbers; the output must be the largest. With five numbers you can do it in your head. With five million, you need a computer and a method.</p>
+<pre><code>Step 1: Largest ← L1              // assume the first is the largest
+Step 2: For each item in the list:
+Step 3:     If item &gt; Largest then
+Step 4:         Largest ← item    // we found a new largest
+Step 5: Return Largest</code></pre>
+<p>Notice the shape: an assumption, a loop, a comparison, an update, a result. That shape is what an algorithm is. The steps are logical and in a language you can follow. For a computer to use them, they must be rewritten in a programming language.</p>
+
+<h2 id="correct">1.1.1 Correct algorithms</h2>
+<p>An algorithm is <strong>correct</strong> if, for every input instance, it <strong>halts</strong> and <strong>returns the correct output</strong>. We then say the algorithm solves the given computational problem.</p>
+<p>An incorrect algorithm may fail in one of two ways: it may not halt at all on some inputs, or it may halt with an answer other than the desired one.</p>
+<p>Surprisingly, incorrect algorithms can still be useful when their error rate is controlled and known. That is the idea behind Monte Carlo algorithms and hashing.</p>
+
+<h3>Why correctness is essential</h3>
+<ul>
+  <li>A program is only as trustworthy as the algorithm under it. A wrong algorithm gives wrong answers no matter how clean the code.</li>
+  <li>A wrong algorithm can loop forever, which stops the whole system, not just one answer.</li>
+  <li>Correctness must be proved for <em>all</em> legal inputs, not checked on a few examples. Testing shows the presence of bugs, never their absence.</li>
+  <li>Correctness proofs use loop invariants (for loops) and induction (for recursion). Both show that if the algorithm is right on smaller inputs, it is right on the current one.</li>
+</ul>
+
+<h2 id="performance">1.1.2 How well an algorithm performs</h2>
+<p>Whether you design an algorithm or apply a well-known one, you must know how it will perform. Usually the aspect of most interest is <strong>how fast it runs</strong>; sometimes <strong>how much storage it needs</strong>. Either way, performance must be measured by a formal and deterministic method, not by stopwatch on one machine.</p>
+<p>Reasons to understand performance:</p>
+<ul>
+  <li>Often several algorithms solve the same problem. Performance tells you which to choose.</li>
+  <li>It tells you the burden the algorithm places on the rest of the application. Garbage-collection algorithms, for example, need a lot of time, so LISP and Java run them only at opportune moments.</li>
+  <li>It tells you whether the program will still be usable when the data grows by a factor of ten.</li>
+</ul>
+
+<h2 id="types">1.3 The eight categories of algorithms</h2>
+<p>There is no single correct classification. Algorithms are classified by the <em>problem-solving approach</em> they use. The scheme is neither exhaustive nor disjoint — one algorithm can belong to two categories. The purpose is not to label an algorithm but to show the different ways a problem can be attacked.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>1. Simple recursive</h3>
+    <p>Solves the base case directly, recurs on a simpler subproblem, then does a little work to convert that answer into the answer for the whole. Example: count the elements of a list, or test whether a value occurs in a list.</p>
+  </div>
+  <div class="card">
+    <h3>2. Backtracking</h3>
+    <p>A depth-first recursive search. Make a choice, recur, and if the recursion fails, undo the choice and try the next one. Example: colouring a map with four colours, or solving a peg puzzle.</p>
+  </div>
+  <div class="card">
+    <h3>3. Divide and conquer</h3>
+    <p>Divide into subproblems of the same type, solve them recursively, combine the answers. Traditionally it counts only with <strong>two or more recursive calls</strong>. Examples: merge sort, quicksort.</p>
+  </div>
+  <div class="card">
+    <h3>4. Dynamic programming</h3>
+    <p>Remembers past results in a table and reuses them. Needs <em>optimal substructure</em> (the best answer contains best answers to subproblems) and <em>overlapping subproblems</em>. Example: computing Fibonacci numbers bottom-up.</p>
+  </div>
+  <div class="card">
+    <h3>5. Greedy</h3>
+    <p>Takes the best option available right now, ignoring future consequences, and hopes a local optimum leads to a global optimum. Example: giving change with the fewest coins. It can fail (the kron example in the manual).</p>
+  </div>
+  <div class="card">
+    <h3>6. Branch and bound</h3>
+    <p>For optimisation. Builds a tree of subproblems, keeps an upper and a lower bound at each node, and trims branches whose bounds cannot beat the best solution so far. Example: the travelling salesman.</p>
+  </div>
+  <div class="card">
+    <h3>7. Brute force</h3>
+    <p>Tries all possibilities until a satisfactory answer appears. Either <em>optimising</em> (find the best) or <em>satisfying</em> (stop at "good enough"). Usually exponential, helped by heuristics and pruning.</p>
+  </div>
+  <div class="card">
+    <h3>8. Randomized</h3>
+    <p>Uses a random number at least once. A <em>Las Vegas</em> algorithm always gives the same correct result and randomises only the work done; a <em>Monte Carlo</em> algorithm may be wrong, but only with a known small probability. Example: random pivot in quicksort.</p>
+  </div>
+</div>
+
+<h3>Other useful pairs of categories</h3>
+<table>
+  <thead><tr><th>Pair</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Deterministic vs randomized</td><td>Deterministic: same input, same steps, same result. Randomized: coins are thrown, so the order of work, or even the result, can differ.</td></tr>
+    <tr><td>Offline vs online</td><td>Offline knows the whole input in advance. Online receives the input piece by piece. Online algorithms are judged by <em>competitiveness</em>: how much worse than the best offline algorithm they are in the worst case.</td></tr>
+    <tr><td>Exact vs approximation vs heuristic vs operational</td><td>Exact finds the true optimum. A c-approximation guarantees it is never worse than c times the optimum (TSP with triangle inequality has a 2-approximation in O(n²)). A heuristic aims at the optimum without a guarantee. Operational algorithms chain expert steps with no objective function (e.g. ClustalW).</td></tr>
+  </tbody>
+</table>
+
+<h2 id="importance">1.4 Why the knowledge of algorithms matters</h2>
+<ul>
+  <li><strong>Estimating speed.</strong> On an important piece of software you must predict how fast it will run. Without runtime analysis your estimate is guesswork.</li>
+  <li><strong>Predicting special cases.</strong> Knowing the algorithm lets you see where it will be slow or give unacceptable results.</li>
+  <li><strong>Recognising old problems in new clothes.</strong> A new problem is often an old problem renamed. A network switch that must forward packets in arrival order, as many per clock tick as possible, is the <em>stable matching</em> problem. Only someone who knows the old problem spots the link.</li>
+  <li><strong>Better software.</strong> Memory management, disk loading and every other background task in an application rests on algorithms somebody worked hard to find.</li>
+  <li><strong>Choosing the right tool.</strong> Sorting 30 items and sorting 30 million items call for different algorithms.</li>
+</ul>
+
+<h2 id="write">Writing formal algorithms — the four standard patterns</h2>
+<p>Most "write an algorithm for..." questions in this course are one of four patterns: a single pass that keeps a running best, a pass that counts, a loop with a test inside, or a nested loop over a matrix. Learn the four and you can write any of them.</p>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp21-q1ai">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q1(a)(i)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">Give a concise definition of algorithm.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>An algorithm is a finite sequence of unambiguous instructions that takes zero or more inputs, produces one or more outputs, and always terminates.</p>
+      <p class="markline">Two marks: "finite sequence of unambiguous instructions" is one; "takes input, gives output, terminates" is the other.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q1aii">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q1(a)(ii)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">When is an algorithm efficient?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>An algorithm is efficient when two things hold:</p>
+      <ol>
+        <li>It solves the problem with a <strong>low order of growth</strong> — the lowest time (and space) complexity known for that problem, with no excessive constant factors; and</li>
+        <li>No algorithm with a lower complexity is known for the same problem, so we are doing the best we can under the circumstances.</li>
+      </ol>
+      <p>Example: merge sort at Θ(n log n) is efficient for comparison sorting, because Ω(n log n) is the proven lower bound. Bubble sort at Θ(n²) is not.</p>
+      <p class="markline">Do not answer "when it is fast". Efficiency is about growth rate compared with the best possible, not about seconds.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q1a">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q1(a)</span><span class="tag marks">3 marks</span></p>
+  <h3 class="qa-q">Define algorithms in a more professional way.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>An algorithm is a well-defined computational procedure that takes a set of values as input and produces a set of values as output, in a finite number of unambiguous, effectively computable steps; formally, it is a finite sequence of instructions that transforms an input instance of a problem into a correct output instance while always halting.</p>
+      <p class="markline">"Professional" means you use the vocabulary: computational procedure, input instance, output instance, finite, unambiguous, effectively computable, halts.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q1b">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q1(b)</span><span class="tag marks">6 marks</span></p>
+  <h3 class="qa-q">Mention and briefly explain any three categories of algorithms.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Any three of the eight, each with two marks (name + explanation):</p>
+      <ol>
+        <li><strong>Divide and conquer.</strong> Split the problem into two or more subproblems of the same type, solve each recursively, then combine the partial answers. Example: merge sort splits the array in half, sorts each half, then merges.</li>
+        <li><strong>Greedy.</strong> Build the answer step by step, always taking the best option available at that moment without looking ahead, hoping that local optima give a global optimum. Example: giving change with the largest coin that fits.</li>
+        <li><strong>Dynamic programming.</strong> Store the answers to overlapping subproblems in a table and reuse them instead of recomputing, which requires optimal substructure. Example: Fibonacci numbers computed bottom-up.</li>
+        <li><strong>Backtracking.</strong> A depth-first search that makes a choice, recurs, and undoes the choice when it leads to failure. Example: the four-colour map problem.</li>
+      </ol>
+      <p class="markline">Write the name, one sentence of how it works, and one example. That is the full two marks each.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q4a">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q4(a)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">Of what importance are algorithms in software development?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ul>
+        <li>They give a precise, language-independent plan before coding starts, so the developer knows the program will terminate and give the right answer.</li>
+        <li>They let the developer choose the fastest approach for the expected data size, which decides whether the software stays usable as data grows.</li>
+        <li>They make performance predictable, so memory and processor needs can be planned and tested.</li>
+        <li>They make code easier to verify, compare and reuse, because two solutions can be compared by complexity rather than by opinion.</li>
+      </ul>
+      <p class="markline">Any two of these is enough for two marks.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q1a">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q1(a)</span><span class="tag marks">4 marks</span></p>
+  <h3 class="qa-q">Explain the meaning of an algorithm and outline the key characteristics that every valid algorithm must possess.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Meaning.</strong> An algorithm is a finite set of unambiguous instructions that, when followed, transforms a set of inputs into a set of outputs and always terminates. It is the method, not the program: the same algorithm can be written in C, Java or Python.</p>
+      <p><strong>Key characteristics.</strong></p>
+      <ol>
+        <li><strong>Finiteness</strong> — it must stop after a finite number of steps.</li>
+        <li><strong>Definiteness</strong> — each step has one clear meaning.</li>
+        <li><strong>Input</strong> — zero or more values are accepted.</li>
+        <li><strong>Output</strong> — at least one result is produced.</li>
+        <li><strong>Effectiveness</strong> — every step is simple enough to be carried out in finite time on the given machine.</li>
+        <li><strong>Generality</strong> — it works for all inputs of the problem, not one case.</li>
+      </ol>
+      <p class="markline">One mark for the meaning, three for the characteristics. Name each characteristic in bold; markers look for the words.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q2c">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q2(c)</span><span class="tag marks">4 marks</span></p>
+  <h3 class="qa-q">Briefly explain what makes an algorithm "correct" and discuss why correctness is essential.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Correctness.</strong> An algorithm is correct if, for every legal input instance, it halts and returns the required output. Formally we show two things: <em>partial correctness</em> (if it halts, the answer is right) and <em>termination</em> (it does halt). The usual tools are loop invariants for iteration and induction for recursion.</p>
+      <p><strong>Why it is essential.</strong></p>
+      <ul>
+        <li>An incorrect algorithm may not halt, which hangs the whole system, or may return a wrong answer, which is worse because it looks right.</li>
+        <li>Testing can only show errors on the cases tried; only a correctness argument covers all inputs.</li>
+        <li>Every later guarantee — complexity, security, financial calculation — is worthless if the answer itself is wrong.</li>
+        <li>Correctness must be established before optimisation, because speeding up a wrong algorithm only produces wrong answers faster.</li>
+      </ul>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q2a">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q2(a)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Write a formal algorithm to get the maximum and minimum elements in a list of n data items.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Algorithm MaxMin(A, n)</strong></p>
+      <pre><code>1  max ← A[1]
+2  min ← A[1]
+3  for i ← 2 to n do
+4      if A[i] &gt; max then
+5          max ← A[i]
+6      if A[i] &lt; min then
+7          min ← A[i]
+8  return max, min</code></pre>
+      <p><strong>How it works.</strong> Assume the first item is both the largest and the smallest. Walk through the remaining n − 1 items once. Each item is compared with the current maximum and the current minimum, and the relevant variable is updated.</p>
+      <p><strong>Analysis.</strong> The loop runs n − 1 times with two comparisons per pass, so the number of comparisons is 2(n − 1) = 2n − 2, which is <strong>Θ(n)</strong>. Space is Θ(1) beyond the array.</p>
+      <p class="markline">A weaker answer uses two separate scans (one for max, one for min) — 2n − 2 comparisons as well, but it is worth saying the single-pass version is the standard one.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q2b">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q2(b)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Write a formal algorithm to determine how many commas (,) and full stops (.) occur in a string S.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <pre><code>Algorithm CountPunctuation(S, n)
+1  comma ← 0
+2  stop  ← 0
+3  for i ← 1 to n do
+4      if S[i] = ',' then comma ← comma + 1
+5      else if S[i] = '.' then stop ← stop + 1
+6  return comma, stop</code></pre>
+      <p><strong>Assumption.</strong> n is the length of S; characters are indexed from 1 to n.</p>
+      <p><strong>Analysis.</strong> One pass, one comparison (or two) per character, so <strong>Θ(n)</strong> time and Θ(1) extra space. Note that a full stop inside a decimal number is still counted; say so, because it shows you thought about the specification.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q2c">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q2(c)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Write a formal algorithm to determine if a number x in a list of n elements is prime or not.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Two steps: first find x in the list, then test x for primality. (If the question only means "test the number x", part 2 alone is enough — state your reading.)</p>
+      <pre><code>Algorithm IsPrimeInList(A, n, x)
+1  found ← false
+2  for i ← 1 to n do
+3      if A[i] = x then found ← true
+4  if found = false then return "x is not in the list"
+
+   // primality test of x
+5  if x &lt; 2 then return "not prime"
+6  for d ← 2 to ⌊√x⌋ do
+7      if x mod d = 0 then return "not prime"
+8  return "prime"</code></pre>
+      <p><strong>Why stop at √x.</strong> If x = a × b with a ≤ b, then a ≤ √x. So if any divisor exists, one exists at or below √x.</p>
+      <p><strong>Analysis.</strong> The search is Θ(n). The primality test does at most √x divisions, so the total is <strong>O(n + √x)</strong>.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q2d">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q2(d)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Write a formal algorithm to generate a 4 × 4 matrix having 1s in its leading (left) diagonal and 0s elsewhere.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <pre><code>Algorithm Identity4(M)
+1  for i ← 1 to 4 do
+2      for j ← 1 to 4 do
+3          if i = j then M[i][j] ← 1
+4          else M[i][j] ← 0
+5  return M</code></pre>
+      <p>Output:</p>
+      <pre><code>1 0 0 0
+0 1 0 0
+0 0 1 0
+0 0 0 1</code></pre>
+      <p><strong>Analysis.</strong> Two nested loops of 4 each: 16 assignments, i.e. 4² steps. In general an n × n identity matrix costs <strong>Θ(n²)</strong>; here n is fixed at 4, so it is Θ(1) for this instance.</p>
+      <p class="markline">The one-line version <code>M[i][j] ← 1 if i = j else 0</code> is also correct, but write the loops. Markers give credit for structure.</p>
+    </div>
+  </details>
+</article>
+
+</div>

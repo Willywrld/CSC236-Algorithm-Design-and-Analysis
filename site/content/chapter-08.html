@@ -1,0 +1,99 @@
+<p class="kicker">Chapter 8 · Study Session 8</p>
+<h1>Running Time of Insertion Sort</h1>
+<p class="lead">The course's one fully worked cost analysis. It turns pseudocode into a formula, the formula into a case (best or worst), and the case into Θ. Learn this page and the 2020/21 cost-and-times question becomes easy.</p>
+
+<div class="chips">
+  <span class="tag chapter">Cost &amp; times</span>
+  <span class="tag chapter">Best case</span>
+  <span class="tag chapter">Worst case</span>
+  <span class="tag chapter">Order of growth</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>"Explain the running time of insertion sort" and "define the order of growth". The same skill — attach a cost c<sub>i</sub> and a count t<sub>i</sub> to each line, multiply, add, then keep the leading term — is what 2020/21 Q1(b)(iv) asks for on the summing algorithm. The practice question at the end of this page repeats it.</p>
+</div>
+
+<h2 id="table">8.1 The cost-and-times table</h2>
+<p>Take the insertion sort procedure. For each j = 2, 3, …, n, let <strong>t<sub>j</sub></strong> be the number of times the <code>while</code> test in the inner loop is executed for that value of j. Comments are not executable, so they cost nothing.</p>
+<p>The running time of the algorithm is the sum of the running times of the statements executed. A statement that costs c<sub>i</sub> and runs m times contributes c<sub>i</sub>m.</p>
+<table>
+  <thead><tr><th>Line</th><th>Statement</th><th>Cost</th><th>Times</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>for j ← 2 to n</td><td>c₁</td><td>n</td></tr>
+    <tr><td>2</td><td>key ← A[j]</td><td>c₂</td><td>n − 1</td></tr>
+    <tr><td>3</td><td>i ← j − 1</td><td>c₃</td><td>n − 1</td></tr>
+    <tr><td>4</td><td>while i &gt; 0 and A[i] &gt; key</td><td>c₄</td><td>Σ<sub>j=2..n</sub> t<sub>j</sub></td></tr>
+    <tr><td>5</td><td>A[i + 1] ← A[i]</td><td>c₅</td><td>Σ<sub>j=2..n</sub> (t<sub>j</sub> − 1)</td></tr>
+    <tr><td>6</td><td>i ← i − 1</td><td>c₆</td><td>Σ<sub>j=2..n</sub> (t<sub>j</sub> − 1)</td></tr>
+    <tr><td>7</td><td>A[i + 1] ← key</td><td>c₇</td><td>n − 1</td></tr>
+  </tbody>
+</table>
+<p>Summing the products of cost and times:</p>
+<p class="m block">T(n) = c₁n + (c₂ + c₃ + c₇)(n − 1) + c₄Σt<sub>j</sub> + (c₅ + c₆)Σ(t<sub>j</sub> − 1)</p>
+<p>Everything now depends on the t<sub>j</sub> values, which depend on the data.</p>
+
+<h2 id="best">Best case — the array is already sorted</h2>
+<p>For each j, the test <code>A[i] &gt; key</code> fails immediately because A[j−1] ≤ A[j]. So t<sub>j</sub> = 1 for every j.</p>
+<p class="m block">T<sub>min</sub>(n) = c₁n + (c₂ + c₃ + c₄ + c₇)(n − 1)<br>
+= (c₁ + c₂ + c₃ + c₄ + c₇)n − (c₂ + c₃ + c₄ + c₇)</p>
+<p>This is <span class="m">an + b</span> for constants a and b, so it is a <strong>linear function of n</strong>:</p>
+<p class="m block">T<sub>min</sub>(n) = Θ(n)</p>
+
+<h2 id="worst">Worst case — the array is in reverse order</h2>
+<p>Every element A[j] must be compared with every element of the sorted part A[1…j−1], so t<sub>j</sub> = j.</p>
+<p>Using the two standard sums:</p>
+<p class="m block">Σ<sub>j=2..n</sub> j = n(n + 1)/2 − 1        and        Σ<sub>j=2..n</sub> (j − 1) = n(n − 1)/2</p>
+<p>Substituting:</p>
+<p class="m block">T<sub>max</sub>(n) = c₁n + (c₂ + c₃ + c₇)(n − 1) + c₄(n(n + 1)/2 − 1) + (c₅ + c₆)(n(n − 1)/2)<br>
+= (c₄/2 + c₅/2 + c₆/2)n² + (c₁ + c₂ + c₃ + c₇ + c₄/2 − c₅/2 − c₆/2)n − (c₂ + c₃ + c₇ + c₄)</p>
+<p>This is <span class="m">an² + bn + c</span>, a <strong>quadratic function of n</strong>:</p>
+<p class="m block">T<sub>max</sub>(n) = Θ(n²)</p>
+
+<h2 id="average">Average case</h2>
+<p>On average, about half of the sorted part is greater than the key, so t<sub>j</sub> ≈ j/2. The sum is still quadratic, so T<sub>avg</sub>(n) = Θ(n²) as well — but with a smaller constant, roughly half the worst case.</p>
+<p>One problem with average-case analysis is that "average" is not defined by the algorithm. It needs an assumption about the inputs — here, that all n! permutations are equally likely. Often we simply assume that all inputs of a given size are equally likely.</p>
+
+<h2 id="growth">8.2 Order of growth</h2>
+<p>We ignored the real cost of each statement by using constants c<sub>i</sub>. Now we ignore the constants too. What remains is the <strong>rate of growth</strong>, or <strong>order of growth</strong>, of the running time.</p>
+<ul>
+  <li>Consider only the <strong>leading term</strong> (an²), because lower-order terms are insignificant for large n.</li>
+  <li>Ignore the <strong>leading coefficient</strong> (a), because a constant multiplier does not change the rate of growth.</li>
+</ul>
+<p>So insertion sort has worst-case running time <strong>Θ(n²)</strong> — "theta of n squared". The definition of Θ comes in Chapter 10; for now read it as "grows like n², up to constant factors".</p>
+<p>One algorithm is more efficient than another if its worst-case running time has a <strong>lower</strong> order of growth. This ranking can be wrong for small inputs — a Θ(n²) algorithm with tiny constants can beat a Θ(n log n) one on ten items — but for large enough inputs the lower growth always wins.</p>
+
+<div class="box tip">
+  <div class="box-title">Why the constants are dropped in practice</div>
+  <p>Machine speed, compiler and coding details all hide inside the c<sub>i</sub>. Two machines can differ by a factor of a hundred, so a formula that reports c<sub>i</sub> values exactly is reporting the machine, not the algorithm. The order of growth is the part that belongs to the algorithm.</p>
+</div>
+
+<h2 id="practice">Practice question (same style as 2020/21 Q1(b)(iv))</h2>
+<div class="qa">
+  <p class="qa-meta"><span class="tag paper">Practice</span><span class="tag marks">7 marks</span></p>
+  <h3 class="qa-q">Assign cost and times to each line of selection sort and derive its Big-O.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+<pre><code>1  for i ← 1 to n - 1 do
+2      small ← i
+3      for j ← i + 1 to n do
+4          if A[j] &lt; A[small] then small ← j
+5      swap A[small], A[i]</code></pre>
+      <table>
+        <thead><tr><th>Line</th><th>Cost</th><th>Times</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>c₁</td><td>n</td></tr>
+          <tr><td>2</td><td>c₂</td><td>n − 1</td></tr>
+          <tr><td>3</td><td>c₃</td><td>Σ<sub>i=1..n−1</sub>(n − i + 1) = n(n − 1)/2 + (n − 1)</td></tr>
+          <tr><td>4</td><td>c₄</td><td>n(n − 1)/2</td></tr>
+          <tr><td>5</td><td>c₅</td><td>n − 1</td></tr>
+        </tbody>
+      </table>
+      <p class="m block">T(n) = c₁n + c₂(n − 1) + c₃(n(n−1)/2 + n − 1) + c₄n(n−1)/2 + c₅(n − 1)</p>
+      <p>Every term with n² has the same count in all cases, because the inner loop always runs to the end. Keeping the leading term:</p>
+      <p class="m block">T(n) = Θ(n²)  in the best, average and worst case</p>
+      <p>Space: Θ(1) — one extra variable <code>small</code> and one <code>temp</code>.</p>
+    </div>
+  </details>
+</div>

@@ -1,0 +1,103 @@
+<p class="kicker">Chapter 12 · Study Session 12</p>
+<h1>Recurrences II — the Recursion-Tree Method</h1>
+<p class="lead">Draw the recurrence as a tree, write the cost of each level, add the levels. It turns a recurrence into a picture you can sum, and it is the proof behind the Master Theorem.</p>
+
+<div class="chips">
+  <span class="tag chapter">Per-level costs</span>
+  <span class="tag chapter">Geometric series</span>
+  <span class="tag chapter">Tree height</span>
+  <span class="tag chapter">Guess for substitution</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>No paper so far has asked this directly, but it is the surest way to a good guess in the substitution question, and the Master Theorem's three cases are exactly "which part of the tree dominates". Learn the two worked examples; they cover the two shapes that appear in exams.</p>
+</div>
+
+<h2 id="method">12.1 The method</h2>
+<p>The substitution method needs a guess, and guessing is hard. A <strong>recursion tree</strong> shows you the guess.</p>
+<ul>
+  <li>Each <strong>node</strong> is one subproblem, labelled with the cost of that subproblem (not counting its children).</li>
+  <li>Sum the nodes in each <strong>level</strong> to get the per-level cost.</li>
+  <li>Sum all the per-level costs to get the total.</li>
+</ul>
+<p>Recursion trees are especially useful when the recurrence describes a divide-and-conquer algorithm. The tree is normally used to <em>generate</em> a guess, which is then verified by substitution. Small amounts of "sloppiness" are allowed — dropping floors and ceilings, assuming n is an exact power — because the guess will be proved later.</p>
+
+<h2 id="example1">12.1.1 Worked example — T(n) = 3T(n/4) + cn²</h2>
+<p>We want an upper bound for T(n) = 3T(⌊n/4⌋) + Θ(n²). Write the constant as c and ignore the floors. Assume n is a power of 4.</p>
+<pre><code>                          cn²                     ← level 0: cost cn²
+
+        c(n/4)²      c(n/4)²      c(n/4)²        ← level 1: 3·c(n/4)² = (3/16)cn²
+
+     3 nodes each, expanded again ...             ← level 2: 9·c(n/16)² = (3/16)²cn²
+
+   ...                                            ← level i: (3/16)^i · cn²
+
+   ... down to subproblems of size 1 ...          ← last level: 3^(log₄n) leaves
+                                                       = n^(log₄3) leaves, each T(1)</code></pre>
+<p><strong>Height of the tree.</strong> A node at depth i has subproblem size n/4<sup>i</sup>. The size reaches 1 when n/4<sup>i</sup> = 1, i.e. i = log₄ n. So there are log₄ n + 1 levels.</p>
+<p><strong>Cost per level.</strong> The number of nodes triples each level, so depth i has 3<sup>i</sup> nodes, each costing c(n/4<sup>i</sup>)². The level cost is</p>
+<p class="m block">3<sup>i</sup> · c(n/4<sup>i</sup>)² = (3/16)<sup>i</sup> · cn²</p>
+<p><strong>Total.</strong> The coefficients 1, 3/16, (3/16)², … form a decreasing geometric series with ratio 3/16 &lt; 1, so</p>
+<p class="m block">T(n) = cn² · Σ<sub>i≥0</sub> (3/16)<sup>i</sup> = cn² · 1/(1 − 3/16) = (16/13)cn² = O(n²)</p>
+<p>(The last level adds n<sup>log₄3</sup>·T(1) = n<sup>0.793</sup>·Θ(1), which is smaller than n², so it is absorbed.)</p>
+<p><strong>Guess:</strong> T(n) = O(n²). The root contributes a constant fraction (13/16) of the total, so the root dominates — this is the signature of Master Theorem <em>case 3</em>.</p>
+<p><strong>Verify by substitution.</strong> Want T(n) ≤ dn²:</p>
+<p class="m block">T(n) ≤ 3d(n/4)² + cn² = (3/16)dn² + cn² ≤ dn²   as long as d ≥ (16/13)c</p>
+<p><strong>Lower bound.</strong> The first recursive call alone costs Θ(n²), so T(n) = Ω(n²). Therefore T(n) = Θ(n²).</p>
+
+<h2 id="example2">12.1.2 Worked example — T(n) = T(n/3) + T(2n/3) + cn</h2>
+<p>This is the recurrence of an algorithm that splits into one third and two thirds — the shape of the worst path in quicksort.</p>
+<pre><code>                        cn                     ← level 0: cn
+                    /        \
+                 cn/3       2cn/3              ← level 1: cn
+                /    \      /     \
+            cn/9  2cn/9  2cn/9  4cn/9          ← level 2: cn
+             ...    ...    ...    ...
+        longest path: n → 2n/3 → 4n/9 → ... → 1</code></pre>
+<p><strong>Height.</strong> The longest path follows the 2/3 branch: (2/3)<sup>k</sup>n = 1 when k = log<sub>3/2</sub> n. So the height is log<sub>3/2</sub> n.</p>
+<p><strong>Per-level cost.</strong> Every full level sums to cn, because the pieces always add up to n. Levels near the bottom are not full — some branches finish early — so they cost less than cn.</p>
+<p><strong>Guess.</strong> At most (number of levels) × (cost per level):</p>
+<p class="m block">T(n) ≤ cn · log<sub>3/2</sub> n = O(n log n)</p>
+<p><strong>Verify by substitution.</strong> Want T(n) ≤ dn log n:</p>
+<p class="m block">T(n) ≤ d(n/3)log(n/3) + d(2n/3)log(2n/3) + cn<br>
+= dn log n − d[(n/3)log 3 + (2n/3)log(3/2)] + cn<br>
+= dn log n − dn(log 3 − 2/3) + cn<br>
+≤ dn log n          as long as d ≥ c / (log 3 − 2/3)</p>
+<p>So T(n) = O(n log n), and the n term at the root gives Ω(n log n). Therefore <strong>T(n) = Θ(n log n)</strong>.</p>
+<p>Note the lesson: the cost was <em>evenly distributed</em> across the levels, not concentrated at the root or the leaves. Evenly distributed cost means an extra log factor — the signature of Master Theorem <em>case 2</em>.</p>
+
+<h2 id="shapes">12.2 The three shapes, and what they mean</h2>
+<table>
+  <thead><tr><th>Shape of the tree</th><th>Where the cost sits</th><th>Result</th><th>Master Theorem case</th></tr></thead>
+  <tbody>
+    <tr><td>Level costs decrease (ratio &lt; 1)</td><td>At the root</td><td>Θ(f(n))</td><td>Case 3</td></tr>
+    <tr><td>Level costs are equal</td><td>Evenly, on every level</td><td>Θ(f(n) log n)</td><td>Case 2</td></tr>
+    <tr><td>Level costs increase</td><td>At the leaves</td><td>Θ(n<sup>log<sub>b</sub>a</sup>)</td><td>Case 1</td></tr>
+  </tbody>
+</table>
+<p>This table is the whole Master Theorem in pictures. If you can say which part of the tree dominates, you can name the case.</p>
+
+<h2 id="practice">Practice question</h2>
+<div class="qa">
+  <p class="qa-meta"><span class="tag paper">Practice</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Use a recursion tree to guess the solution of T(n) = 2T(n/2) + n log n, and verify the guess.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Tree.</strong> The root costs n log n. Each level i has 2<sup>i</sup> nodes of size n/2<sup>i</sup>, so the level cost is</p>
+      <p class="m block">2<sup>i</sup> · (n/2<sup>i</sup>)log(n/2<sup>i</sup>) = n(log n − i)</p>
+      <p>Level 0 costs n log n, level 1 costs n(log n − 1), level 2 costs n(log n − 2), and so on, down to level log n where the cost is n(log n − log n) = 0. The height is log n.</p>
+      <p><strong>Sum.</strong></p>
+      <p class="m block">T(n) = n·Σ<sub>i=0..log n</sub>(log n − i) = n·(log n + (log n − 1) + … + 0)<br>
+= n · (log n)(log n + 1)/2 = Θ(n log² n)</p>
+      <p><strong>Guess:</strong> T(n) = O(n log² n).</p>
+      <p><strong>Verify.</strong> Want T(n) ≤ dn log² n:</p>
+      <p class="m block">T(n) ≤ 2d(n/2)log²(n/2) + n log n<br>
+= dn(log n − 1)² + n log n<br>
+= dn log² n − 2dn log n + dn + n log n<br>
+≤ dn log² n        for d ≥ 1 and large n</p>
+      <p><strong>Conclusion:</strong> T(n) = Θ(n log² n). This is the case the Master Theorem cannot solve, because n log n is larger than n<sup>log₂2</sup> = n but not polynomially larger.</p>
+    </div>
+  </details>
+</div>

@@ -1,0 +1,360 @@
+<p class="kicker">Chapter 4 · Study Session 4</p>
+<h1>Sorting II — Quicksort and Merge Sort</h1>
+<p class="lead">The two divide-and-conquer sorts. Quicksort partitions around a pivot; merge sort splits in half and merges. This chapter carries the most marks on every paper, so learn both algorithms and the partition trace exactly.</p>
+
+<div class="chips">
+  <span class="tag chapter">Quicksort</span>
+  <span class="tag chapter">Partition</span>
+  <span class="tag chapter">Pivot choice</span>
+  <span class="tag chapter">Merge sort</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>Describe quicksort to a layman (5 marks); write the partition algorithm with the first element as pivot (8–10 marks); state the problem with that pivot choice (2–3 marks); give one or two ways to get balanced partitioning (4 marks); explain the terms small, key and pivot (6 marks); explain why partitioning is central (4 marks). Every one is answered below with full pseudocode.</p>
+</div>
+
+<h2 id="quicksort">4.1 Quicksort</h2>
+<p><strong>Idea.</strong> Choose one element of the array as the <em>key</em> (also called the <em>pivot</em>). Rearrange the array so that every element to the left of the key is smaller than it and every element to its right is larger. The key is then in its final position. Apply the same procedure to the left part and to the right part. When the parts have one element each, the array is sorted.</p>
+
+<h3>The three divide-and-conquer steps (manual wording)</h3>
+<ul>
+  <li><strong>Divide:</strong> partition A[p…r] into A[p…q−1] and A[q+1…r] such that every element of A[p…q−1] ≤ A[q] ≤ every element of A[q+1…r]. The index q is computed by the partition procedure.</li>
+  <li><strong>Conquer:</strong> sort the two subarrays by recursive calls to quicksort.</li>
+  <li><strong>Combine:</strong> no work at all, because the subarrays are sorted in place. The whole array is already sorted.</li>
+</ul>
+<pre><code>Quicksort(A, p, r)
+1  if p &lt; r then
+2      q ← Partition(A, p, r)
+3      Quicksort(A, p, q - 1)
+4      Quicksort(A, q + 1, r)</code></pre>
+<p>To sort the whole array, call <code>Quicksort(A, 1, length[A])</code>.</p>
+
+<h2 id="partition">4.1.1 Partitioning</h2>
+<p>The partition procedure is where all the work happens. It rearranges the subarray in place, using A[p] (in the version below) as the pivot, and returns the pivot's final index.</p>
+
+<h3>Version 1 — first element as pivot (the exam version)</h3>
+<pre><code>Partition(A, p, r)
+1  x ← A[p]                       // the pivot / key
+2  i ← p
+3  j ← r
+4  while i &lt; j do
+5      while A[j] &gt; x do j ← j - 1     // j moves left past bigger elements
+6      while A[i] ≤ x do i ← i + 1     // i moves right past smaller elements
+7      if i &lt; j then swap A[i], A[j]
+8  swap A[p], A[j]                 // put the pivot in its final place
+9  return j</code></pre>
+
+<h3>Version 2 — last element as pivot (manual, page 35)</h3>
+<pre><code>Partition(A, p, r)
+1  x ← A[r]
+2  i ← p - 1
+3  for j ← p to r - 1 do
+4      if A[j] ≤ x then
+5          i ← i + 1
+6          swap A[i], A[j]
+7  swap A[i + 1], A[r]
+8  return i + 1</code></pre>
+<p>Here the array is kept in four regions: A[p…i] ≤ x, A[i+1…j−1] &gt; x, A[j…r−1] not yet examined, and A[r] = x. That is the loop invariant the manual states.</p>
+
+<h3>Worked trace — partition [7, 2, 9, 4, 3, 8] with the first element as pivot</h3>
+<p>Pivot x = 7, i = 1, j = 6.</p>
+<table>
+  <thead><tr><th>Step</th><th>Action</th><th>Array</th></tr></thead>
+  <tbody>
+    <tr><td>Start</td><td>—</td><td>7 2 9 4 3 8</td></tr>
+    <tr><td>1</td><td>j moves to 5 (8 &gt; 7); i moves to 3 (2 ≤ 7); swap A[3], A[5]: 9 ↔ 3</td><td>7 2 3 4 9 8</td></tr>
+    <tr><td>2</td><td>j moves to 4 (9 &gt; 7); i moves to 5 (4 ≤ 7); i &gt; j, so no swap</td><td>7 2 3 4 9 8</td></tr>
+    <tr><td>3</td><td>Loop ends. Swap A[1] with A[j] = A[4]: 7 ↔ 4</td><td>4 2 3 7 9 8</td></tr>
+    <tr><td>Result</td><td>return j = 4. Left part [4,2,3] all &lt; 7; right part [9,8] all &gt; 7</td><td>4 2 3 | 7 | 9 8</td></tr>
+  </tbody>
+</table>
+<p>The pivot 7 is now in its final position, index 4. Recurse on [4, 2, 3] and on [9, 8].</p>
+
+<h2 id="choice">4.1.4 Choice of the key (pivot)</h2>
+<p>Any entry can be the key. The choice decides how balanced the split is, and the split decides the running time.</p>
+<ul>
+  <li><strong>First element.</strong> Simple, but a poor choice on sorted or reverse-sorted data: no element is smaller than the first, so one part is empty and the other has n − 1 elements. Every level removes one element.</li>
+  <li><strong>Middle element.</strong> <code>getkeyposition(i, j) = (i + j) / 2</code>. This usually splits close to half and half. It is still guesswork: a middle index can still hold an extreme value.</li>
+  <li><strong>Random element.</strong> <code>getkeyposition(i, j) = random number in [i, j]</code>. No input pattern can be built to defeat it; the expected time is Θ(n log n). This is the randomized algorithm approach.</li>
+  <li><strong>Median-of-three.</strong> Take the median of the first, middle and last elements. Cheap, and it avoids the worst case on sorted input.</li>
+</ul>
+
+<h2 id="mergesort">4.2 Merge sort</h2>
+<p><strong>Idea.</strong> Split the array into two halves, sort each half recursively, then merge the two sorted halves into one sorted array. The recursion bottoms out at a sequence of length 1, which is already sorted.</p>
+<pre><code>MergeSort(A, p, r)
+1  if p &lt; r then
+2      q ← ⌊(p + r)/2⌋
+3      MergeSort(A, p, q)
+4      MergeSort(A, q + 1, r)
+5      Merge(A, p, q, r)</code></pre>
+<p>The divide step is free (one index computation). The combine step is the merge, which costs Θ(n).</p>
+
+<h3>The merge procedure</h3>
+<p>Imagine two face-up piles of cards, each already sorted with the smallest on top. Repeatedly take the smaller of the two top cards and place it face down on the output pile. When one pile is empty, place the rest of the other pile on the output. Each step looks at only two cards, so it is constant time; with at most n steps, the merge is Θ(n).</p>
+<pre><code>Merge(A, p, q, r)
+1  n1 ← q - p + 1
+2  n2 ← r - q
+3  create L[1..n1+1] and R[1..n2+1]
+4  for i ← 1 to n1 do L[i] ← A[p + i - 1]
+5  for j ← 1 to n2 do R[j] ← A[q + j]
+6  L[n1 + 1] ← ∞ ;  R[n2 + 1] ← ∞      // sentinels
+7  i ← 1 ;  j ← 1
+8  for k ← p to r do
+9      if L[i] ≤ R[j] then A[k] ← L[i]; i ← i + 1
+10     else A[k] ← R[j]; j ← j + 1</code></pre>
+<p>The sentinel ∞ removes the need to test for an empty pile inside the loop: a sentinel is never chosen while real cards remain.</p>
+
+<h3>Trace of merge sort on [5, 2, 4, 7, 1, 3, 2, 6]</h3>
+<pre><code>Split:   [5 2 4 7] [1 3 2 6]
+         [5 2] [4 7]   [1 3] [2 6]
+         [5] [2] [4] [7] [1] [3] [2] [6]
+Merge:   [2 5] [4 7]   [1 3] [2 6]
+         [2 4 5 7]     [1 2 3 6]
+Final:   [1 2 2 3 4 5 6 7]</code></pre>
+
+<h2 id="compare">4.3 Quicksort compared with merge sort</h2>
+<table>
+  <thead><tr><th></th><th>Quicksort</th><th>Merge sort</th></tr></thead>
+  <tbody>
+    <tr><td>Paradigm</td><td>Divide and conquer, partitioned by a pivot</td><td>Divide and conquer, split by position</td></tr>
+    <tr><td>Where the work is</td><td>In the divide step (partition)</td><td>In the combine step (merge)</td></tr>
+    <tr><td>Combine step</td><td>None — already sorted in place</td><td>Θ(n) merge</td></tr>
+    <tr><td>Best / average</td><td>Θ(n log n)</td><td>Θ(n log n)</td></tr>
+    <tr><td>Worst</td><td>Θ(n²) — bad splits</td><td>Θ(n log n) — always</td></tr>
+    <tr><td>Extra space</td><td>O(log n) for the stack</td><td>Θ(n) for the temporary arrays</td></tr>
+    <tr><td>Stable</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Used for</td><td>General-purpose in-memory sorting (usually the fastest in practice)</td><td>Linked lists, external sorting, when stability or a guaranteed bound is needed</td></tr>
+  </tbody>
+</table>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp25-q4a">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q4(a)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">What is the purpose of the key / pivot element in Quicksort algorithm?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>The pivot is the reference value that divides the array. After partitioning, every element to its left is ≤ the pivot and every element to its right is ≥ the pivot, so <strong>the pivot is in its final sorted position</strong> and never moves again. The two parts can then be sorted independently, which is what makes the recursion work.</p>
+      <p>A good pivot splits the array into two nearly equal parts, which gives Θ(n log n).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q4b">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q4(b)</span><span class="tag marks">3 marks</span></p>
+  <h3 class="qa-q">Describe how the choice of key / pivot affects the efficiency of Quicksort algorithm.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Partitioning costs Θ(n) whatever the pivot; the pivot decides only the <em>sizes</em> of the two parts, and therefore the depth of the recursion.</p>
+      <ul>
+        <li><strong>Balanced split (about n/2 and n/2):</strong> T(n) = 2T(n/2) + Θ(n) = Θ(n log n). This is the best case.</li>
+        <li><strong>Extreme split (0 and n − 1):</strong> T(n) = T(n − 1) + Θ(n) = Θ(n²). This is the worst case, and it happens with a first-element pivot on an already sorted array.</li>
+        <li><strong>Any fixed-proportion split (say 9 to 1):</strong> still Θ(n log n). The tree is just deeper by a constant factor, so a moderately bad pivot is harmless.</li>
+      </ul>
+      <p>Choosing the middle element, the median of three, or a random element makes the bad case unlikely and keeps the expected time at Θ(n log n).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q3a">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q3(a)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Describe to a layman how Quicksort algorithm works.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Imagine a class of pupils standing in a line, each holding a card with a number on it, and you want them in order from smallest to biggest.</p>
+      <p>Pick one pupil — say the one at the front — and call that number the <em>marker</em>. Now ask everyone holding a smaller number than the marker to move to the left side of the line, and everyone holding a bigger number to move to the right side. The pupil holding the marker stands between the two groups. Nobody in the left group is bigger than the marker, and nobody in the right group is smaller, so that pupil is already in exactly the right place and will never need to move again.</p>
+      <p>Now forget about the marker pupil and do the same thing separately with the left group and the right group: pick a marker in each group, split it, and leave the marker in place. Keep doing this with smaller and smaller groups. When a group has only one pupil, there is nothing to sort.</p>
+      <p>When the groups are all one pupil each, everybody is standing in the correct order. Nobody had to compare every pair with every other pair, which is why this works so much faster than checking the whole line over and over.</p>
+      <p class="markline">Five marks: the picking of a marker, the two groups, the marker staying in place, the repetition on the two groups, and the stopping condition.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q3bi">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q3(b)(i)</span><span class="tag marks">8 marks</span></p>
+  <h3 class="qa-q">Write an algorithm to partition an array into two regions with the first element taken as the pivot or key element.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Idea.</strong> Keep the pivot at A[p]. Send a pointer i from the left and a pointer j from the right. Move i right while the element is ≤ pivot; move j left while the element is &gt; pivot. When both stop, A[i] is on the wrong side and so is A[j], so swap them. Repeat until the pointers cross. Finally swap the pivot with A[j], which is the pivot's correct position.</p>
+<pre><code>Partition(A, p, r)
+1  x ← A[p]                          // pivot = first element
+2  i ← p
+3  j ← r
+4  while i &lt; j do
+5      while A[j] &gt; x do             // scan from the right
+6          j ← j - 1
+7      end while
+8      while A[i] ≤ x do             // scan from the left
+9          i ← i + 1
+10     end while
+11     if i &lt; j then
+12         swap A[i], A[j]           // put both on the correct side
+13     end if
+14 end while
+15 swap A[p], A[j]                   // pivot into its final place
+16 return j</code></pre>
+      <p><strong>Then quicksort calls it:</strong></p>
+<pre><code>Quicksort(A, p, r)
+1  if p &lt; r then
+2      q ← Partition(A, p, r)
+3      Quicksort(A, p, q - 1)
+4      Quicksort(A, q + 1, r)
+5  end if</code></pre>
+      <p><strong>Trace</strong> on [7, 2, 9, 4, 3, 8], pivot 7: j stops at 8 (index 6), i stops at 9 (index 3), swap → [7, 2, 3, 4, 9, 8]. Next pass j stops at index 4 (value 4), i moves to 5, i &gt; j so the loop ends. Swap pivot with A[4] → [4, 2, 3, <strong>7</strong>, 9, 8], return 4.</p>
+      <p><strong>Cost.</strong> The two pointers together cross the subarray once, so partitioning is Θ(n) time and Θ(1) extra space.</p>
+      <p class="markline">Eight marks: pivot and pointers set up (2), the two scans with their conditions (3), the swap and the final pivot swap (2), returning j (1).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q4evi">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q4(e)(vi)</span><span class="tag marks">10 marks</span></p>
+  <h3 class="qa-q">Write out the partition algorithm of the Quicksort algorithm.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Both standard versions are correct. Give the one you can trace, and say which pivot it uses.</p>
+      <h4>Version A — last element as pivot (the manual's PARTITION)</h4>
+<pre><code>Partition(A, p, r)
+1  x ← A[r]                          // pivot
+2  i ← p - 1
+3  for j ← p to r - 1 do
+4      if A[j] ≤ x then
+5          i ← i + 1
+6          swap A[i], A[j]
+7      end if
+8  end for
+9  swap A[i + 1], A[r]               // pivot to its final position
+10 return i + 1</code></pre>
+      <p><strong>Loop invariant.</strong> At the start of each iteration: A[p…i] holds values ≤ x, A[i+1…j−1] holds values &gt; x, and A[j…r−1] is not yet examined.</p>
+      <h4>Version B — first element as pivot</h4>
+<pre><code>Partition(A, p, r)
+1  x ← A[p]
+2  i ← p ;  j ← r
+3  while i &lt; j do
+4      while A[j] &gt; x do j ← j - 1
+5      while A[i] ≤ x do i ← i + 1
+6      if i &lt; j then swap A[i], A[j]
+7  end while
+8  swap A[p], A[j]
+9  return j</code></pre>
+      <h4>Worked example for Version A</h4>
+      <p>A = [2, 8, 7, 1, 3, 5, 6, 4], pivot x = 4 (last element).</p>
+<pre><code>j=1: 2 ≤ 4 → i=1, swap A[1],A[1]     2 8 7 1 3 5 6 4
+j=2: 8 &gt; 4 → i stays 1               2 8 7 1 3 5 6 4
+j=3: 7 &gt; 4 → i stays 1               2 8 7 1 3 5 6 4
+j=4: 1 ≤ 4 → i=2, swap A[2],A[4]     2 1 7 8 3 5 6 4
+j=5: 3 ≤ 4 → i=3, swap A[3],A[5]     2 1 3 8 7 5 6 4
+j=6: 5 &gt; 4 → i stays 3               2 1 3 8 7 5 6 4
+j=7: 6 &gt; 4 → i stays 3               2 1 3 8 7 5 6 4
+Final swap A[4],A[8]:                2 1 3 4 7 5 6 8
+Return i+1 = 4                       left ≤ 4, right &gt; 4</code></pre>
+      <p><strong>Cost.</strong> Θ(n) time, Θ(1) extra space, and it sorts in place.</p>
+      <p class="markline">Ten marks: correct signature and pivot choice (2), loop and condition (2), the swap inside the loop (2), the final pivot swap and return (2), the trace or invariant (2).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q3bii">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q3(b)(ii)</span><span class="tag marks">3 marks</span></p>
+  <h3 class="qa-q">What is the likely problem that may come up when the first element is taken as the pivot?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ul>
+        <li>On an <strong>already sorted</strong> (or reverse-sorted) array, no element is smaller than the first, so one partition is empty and the other holds n − 1 elements. The split is maximally unbalanced at every level.</li>
+        <li>The recurrence becomes T(n) = T(n − 1) + Θ(n), so the running time is <strong>Θ(n²)</strong> instead of Θ(n log n) — exactly the case insertion sort handles in Θ(n).</li>
+        <li>The recursion depth becomes n, so the stack needs Θ(n) space and can overflow for large arrays.</li>
+        <li>The same happens whenever the first element is the minimum or the maximum of the subarray, which is common in partly sorted data.</li>
+      </ul>
+      <p class="markline">Three marks: the unbalanced split, the Θ(n²) consequence, and the deep recursion or the sorted-input trigger.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q4eiv">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q4(e)(iv)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">What is the likely problem that may come up when the first element is taken as the pivot?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>If the list is already sorted, or reverse sorted, the first element is the smallest (or largest), so one partition is empty. Partitioning then removes only one element per level, the recursion has n levels, and the time degrades to the worst case <strong>Θ(n²)</strong> with Θ(n) stack space.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q3biii">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q3(b)(iii)</span><span class="tag marks">4 marks</span></p>
+  <h3 class="qa-q">Explain how we can achieve a balanced partitioning in Quicksort algorithm.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Balanced partitioning means the pivot splits the subarray into two parts of roughly equal size. Four ways to get it:</p>
+      <ol>
+        <li><strong>Choose the middle element as pivot.</strong> <code>getkeyposition(i, j) = (i + j) / 2</code>. On data that is already sorted this gives a nearly perfect split, where the first element gives the worst possible one.</li>
+        <li><strong>Choose the pivot randomly.</strong> <code>getkeyposition(i, j) = random number in [i, j]</code>. No input pattern can force a bad split, and the expected running time is Θ(n log n). This is the standard randomized quicksort.</li>
+        <li><strong>Median-of-three.</strong> Take the median of the first, middle and last elements. It costs one extra comparison, removes the sorted-input trap, and gives a good split with high probability.</li>
+        <li><strong>Shuffle the array first</strong>, then take the first element. Randomising the input is equivalent to randomising the pivot.</li>
+      </ol>
+      <p>A related safeguard is <strong>tail recursion on the larger part</strong>, which keeps the stack at O(log n) even if a split is bad.</p>
+      <p class="markline">Four marks: two methods fully explained is enough, but name all four for safety.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q4ev">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q4(e)(v)</span><span class="tag marks">4 marks</span></p>
+  <h3 class="qa-q">Explain two ways to achieve a balanced partitioning in Quicksort algorithm.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Way 1 — random pivot.</strong> Generate a random index k between p and r, swap A[k] with A[p], and partition as usual. Because the pivot is chosen at random, the chance of hitting the smallest or largest element repeatedly is negligible, and the expected split is balanced. No adversary can construct an input that defeats it, so the expected time is Θ(n log n).</p>
+      <p><strong>Way 2 — median-of-three pivot.</strong> Look at the first, middle and last elements of the subarray, sort these three, and use the median as the pivot. On sorted or nearly sorted data this lands near the true middle, so the split is near half and half. It costs only two or three comparisons and removes the worst case that the first-element pivot suffers.</p>
+      <p><em>Also acceptable:</em> choose the middle element by index, or shuffle the array before sorting.</p>
+      <p class="markline">Two marks per way: the method, and why it produces a balanced split.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q2a">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q2(a)</span><span class="tag marks">4 marks</span></p>
+  <h3 class="qa-q">Explain why partitioning is central to quicksort performance. Provide an example.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Why it is central.</strong> Partitioning is the only step that does work: the recursion itself adds nothing, and there is no combine step. Everything that decides the running time therefore comes from the partition.</p>
+      <ul>
+        <li>Each partition costs Θ(n) and places the pivot in its final position. Whatever the data, one element is finished after each call.</li>
+        <li>The sizes of the two parts decide the depth of the recursion. Balanced parts halve n each level, giving log n levels and Θ(n log n) total; unbalanced parts shrink n by one each level, giving n levels and Θ(n²) total.</li>
+        <li>Partitioning in place is what gives quicksort its O(1) extra space (apart from the stack) and its speed in practice.</li>
+      </ul>
+      <p><strong>Example.</strong> Sorted array [1, 2, 3, 4, 5, 6] with the first element as pivot, 1. Nothing is smaller than 1, so the split is [] and [2…6]: T(n) = T(n−1) + Θ(n) = Θ(n²). With the middle element as pivot, 3 is chosen and the array splits into [1, 2] and [4, 5, 6], giving T(n) = 2T(n/2) + Θ(n) = Θ(n log n). Same array, same algorithm, different partition balance, a different order of growth.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q4a">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q4(a)</span><span class="tag marks">6 marks</span></p>
+  <h3 class="qa-q">In which sorting algorithms are the following terms common and what are their purposes in those algorithms: (i) small (ii) key (iii) pivot?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ol>
+        <li><strong>small — selection sort.</strong> A variable that holds the index of the smallest element found so far in the unsorted part. At the start of pass i, <code>small = i</code>. The inner loop scans j from i+1 to n and sets <code>small = j</code> whenever A[j] &lt; A[small]. After the scan, A[small] is exchanged with A[i], so the smallest remaining element moves into its final position at the front. Purpose: to remember the position of the minimum without moving elements during the scan.</li>
+        <li><strong>key — insertion sort.</strong> The element currently being inserted, <code>key = A[j]</code>. The sorted part A[1…j−1] is scanned from the right, shifting every element greater than the key one place right, and the key is then placed in the gap at A[i+1]. Purpose: to hold the element while the bigger elements move, so it is not overwritten. (The word "key" is also used for the pivot in quicksort; the insertion-sort use is the standard one.)</li>
+        <li><strong>pivot — quicksort.</strong> The element chosen as the reference for partitioning, usually A[r] or A[p]. After partitioning, all elements to its left are ≤ it and all to its right are ≥ it, so the pivot sits in its final sorted position. Purpose: to divide the array into two independent subarrays, which is what makes the recursion possible. Its choice decides whether quicksort runs in Θ(n log n) or Θ(n²).</li>
+      </ol>
+      <p class="markline">Two marks each: name the algorithm, then explain the purpose in that algorithm. Do not give the same explanation three times.</p>
+    </div>
+  </details>
+</article>
+
+</div>
