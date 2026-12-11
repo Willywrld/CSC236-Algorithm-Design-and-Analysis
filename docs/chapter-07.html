@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Big-O and Basic Algorithm Analysis · CSC 236 Exam Companion</title>
+<meta name="description" content="CSC 236 Algorithm Design and Analysis (University of Ibadan): every chapter explained simply, with all past-paper questions mapped and answered.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c63'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'%3E236%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="navbtn" id="navbtn" aria-label="Open chapter menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CSC 236</span>
+    <span class="brand-sub">Algorithm Design &amp; Analysis</span>
+  </a>
+  <span class="topbar-note">Exam companion</span>
+</header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"><p class="nav-title">Start</p>
+<ul class="nav-list">
+  <li><a href="index.html">Study plan &amp; map</a></li>
+  <li><a href="cheatsheet.html">Cheat sheet</a></li>
+  <li><a href="past-papers.html">Past-paper index</a></li>
+</ul>
+<p class="nav-title">Chapters</p>
+<ul class="nav-list">
+  <li><a href="chapter-01.html">1 · Meaning &amp; types of algorithms</a></li>
+  <li><a href="chapter-02.html">2 · Recursion, D&amp;C, backtracking</a></li>
+  <li><a href="chapter-03.html">3 · Bubble, selection, insertion</a></li>
+  <li><a href="chapter-04.html">4 · Quicksort &amp; merge sort</a></li>
+  <li><a href="chapter-05.html">5 · Linear &amp; binary search</a></li>
+  <li><a href="chapter-06.html">6 · Running time &amp; worst case</a></li>
+  <li><a href="chapter-07.html" class="active" aria-current="page">7 · Big-O &amp; counting steps</a></li>
+  <li><a href="chapter-08.html">8 · Insertion sort run time</a></li>
+  <li><a href="chapter-09.html">9 · Merge &amp; quicksort analysis</a></li>
+  <li><a href="chapter-10.html">10 · Θ, O, Ω, o, ω</a></li>
+  <li><a href="chapter-11.html">11 · Substitution method</a></li>
+  <li><a href="chapter-12.html">12 · Recursion-tree method</a></li>
+  <li><a href="chapter-13.html">13 · Master theorem</a></li>
+</ul>
+</aside>
+  <main class="content" id="main"><p class="kicker">Chapter 7 · Study Session 7</p>
+<h1>Big-O and Basic Algorithm Analysis</h1>
+<p class="lead">How to look at a piece of pseudocode and write down its complexity. The four Big-O rules, the cost-and-times table, and the counting method that earns the 7-mark and 20-mark questions.</p>
+
+<div class="chips">
+  <span class="tag chapter">O-notation</span>
+  <span class="tag chapter">Four rules</span>
+  <span class="tag chapter">Counting steps</span>
+  <span class="tag chapter">Cost &amp; times table</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>2020/21 Q1(b) gives you nine lines of pseudocode and 10 marks: what it does, the purpose of line 1, the type of algorithm, and a full cost-and-times table ending in Big-O. 2023/24 Q2 gives 20 marks for writing an algorithm to sum and average the multiples of 3 in an array, then analysing it. Both are answered below, step by step.</p>
+</div>
+
+<h2 id="onotation">7.1 O-notation</h2>
+<p><strong>Definition.</strong> O-notation expresses an <em>upper bound</em> on a function, to within a constant factor. If g(n) is an upper bound of f(n), then there is a constant c and a value n₀ such that for all n ≥ n₀,</p>
+<p class="m block">0 ≤ f(n) ≤ c · g(n)</p>
+<p>We write f(n) = O(g(n)) and say "f of n is big-O of g of n".</p>
+<p>We describe performance as f(n), a function of the data size n. We rarely need f exactly; we need its <strong>growth rate</strong> — how fast performance degrades as n becomes arbitrarily large. O-notation is the language for that growth rate.</p>
+
+<h2 id="rules">7.2 The four rules of O-notation</h2>
+<ol>
+  <li><strong>Constant terms become O(1).</strong> For constant c, <span class="m">O(c) = O(1)</span>. A task that takes the same time whatever the data is constant.</li>
+  <li><strong>Constant multipliers are dropped.</strong> <span class="m">O(cT) = cO(T) = O(T)</span>. Three tasks each taking n gives O(3n) = O(n).</li>
+  <li><strong>Addition takes the maximum.</strong> <span class="m">O(T₁) + O(T₂) = max(O(T₁), O(T₂))</span>. Two tasks in sequence: n followed by n² gives O(n²).</li>
+  <li><strong>Multiplication is kept.</strong> <span class="m">O(T₁) × O(T₂) = O(T₁T₂)</span>. A nested loop n times n gives O(n²).</li>
+</ol>
+<p>So we ignore constant terms, ignore constant multipliers, and keep only the highest-order term.</p>
+
+<h2 id="why">7.2.1 Why the rules work — the numbers</h2>
+<p>Take T(n) = 3n² + 10n + 10. Applying the rules: <span class="m">O(3n² + 10n + 10) = O(3n²) = O(n²)</span>.</p>
+<table>
+  <thead><tr><th>Term</th><th>Share when n = 10</th><th>Share when n = 100</th></tr></thead>
+  <tbody>
+    <tr><td>3n²</td><td>73.2 %</td><td>96.7 %</td></tr>
+    <tr><td>10n</td><td>24.4 %</td><td>3.2 %</td></tr>
+    <tr><td>10</td><td>2.4 %</td><td>&lt; 0.1 %</td></tr>
+  </tbody>
+</table>
+<p>As n grows, the leading term takes over completely. That is why keeping only the leading term is safe.</p>
+<table>
+  <thead><tr><th>Big-O</th><th>Name</th></tr></thead>
+  <tbody>
+    <tr><td>O(1)</td><td>constant</td></tr>
+    <tr><td>O(log n)</td><td>logarithmic</td></tr>
+    <tr><td>O(n)</td><td>linear</td></tr>
+    <tr><td>O(n log n)</td><td>n log n (linearithmic)</td></tr>
+    <tr><td>O(n²)</td><td>quadratic</td></tr>
+    <tr><td>O(n³)</td><td>cubic</td></tr>
+    <tr><td>O(2<sup>n</sup>)</td><td>exponential</td></tr>
+  </tbody>
+</table>
+
+<h2 id="dc">7.3 Analysing divide-and-conquer algorithms</h2>
+<p>When an algorithm calls itself, its running time is naturally described by a <strong>recurrence</strong>: an equation for T(n) in terms of T on smaller inputs. We then solve the recurrence to bound the algorithm.</p>
+<p>If the problem is small enough (n ≤ c) the direct solution takes constant time Θ(1). Otherwise we divide into a subproblems, each of size n/b, spending D(n) to divide and C(n) to combine:</p>
+<p class="m block">T(n) = Θ(1)                     if n ≤ c<br>
+T(n) = aT(n/b) + D(n) + C(n)    otherwise</p>
+<p>For merge sort, a = 2, b = 2, D(n) = Θ(1) and C(n) = Θ(n).</p>
+
+<h2 id="complexity">7.4 Computational complexity</h2>
+<p><strong>Complexity</strong> is the growth rate of the resources (usually time) that an algorithm needs, with respect to the size of the data. O-notation describes that complexity.</p>
+<p>Look at an algorithm as k statements, each with cost c<sub>i</sub>. The total cost is the sum of the costs in the order they execute. If statements 3, 4 and 5 run in a loop from 1 to n and the others run once:</p>
+<p class="m block">T(n) = c₁ + c₂ + n(c₃ + c₄ + c₅) + c₆ = O(n)</p>
+<p>To inspect an algorithm you need only two steps: find the parts that depend on data size, and describe each with a function. Everything else is constant and can be ignored.</p>
+<p>Complexity has <strong>no units</strong>. Saying T(n) is O(n) does not say how many seconds it takes; it says the time grows proportionally to n, and that cn is an upper bound for a constant c. The constant hides machine speed, compiler quality and coding details.</p>
+<table>
+  <thead><tr><th>Complexity</th><th>Typical situation</th></tr></thead>
+  <tbody>
+    <tr><td>O(1)</td><td>Fetching the first element of a set</td></tr>
+    <tr><td>O(log n)</td><td>Splitting data in half, then the halves in half, etc.</td></tr>
+    <tr><td>O(n)</td><td>Traversing a set once</td></tr>
+    <tr><td>O(n log n)</td><td>Splitting in half repeatedly and traversing each half</td></tr>
+    <tr><td>O(n²)</td><td>Traversing one set once for each member of another equal set</td></tr>
+    <tr><td>O(2<sup>n</sup>)</td><td>Generating all subsets (the power set)</td></tr>
+    <tr><td>O(n!)</td><td>Generating all permutations</td></tr>
+  </tbody>
+</table>
+<p>A low complexity is not automatically a fast program, and no complexity is automatically "efficient". Efficiency depends on the problem: an algorithm is efficient when no algorithm with a lower complexity is known for the same problem and the constants are not excessive. Some problems are <em>intractable</em> — the NP-complete class — where no efficient exact solution is known.</p>
+
+<h2 id="basic">7.5 Basic algorithm analysis: counting steps</h2>
+<p>Three questions: how do we calculate the running time, how do we compare two algorithms, and how do we know an algorithm is optimal? The method is the same for all three:</p>
+<ol>
+  <li><strong>Count the basic operations</strong> performed on the worst-case input.</li>
+  <li>A basic operation is an assignment, a comparison between two variables, or an arithmetic operation between two variables.</li>
+  <li>The worst-case input is the input for which the most basic operations are performed.</li>
+</ol>
+<p>Composition rules:</p>
+<table>
+  <thead><tr><th>Structure</th><th>Cost</th></tr></thead>
+  <tbody>
+    <tr><td>Sequence P; Q</td><td>Time(P) + Time(Q)</td></tr>
+    <tr><td>Loop: for i in 1..n loop P</td><td>Time(P) × (worst-case number of iterations)</td></tr>
+    <tr><td>Conditional: if C then P else Q</td><td>Time(P) if C is true, Time(Q) if C is false</td></tr>
+  </tbody>
+</table>
+<p>Example: two nested loops from 1 to n with one basic operation inside —</p>
+<pre><code>for i in 1..n loop
+    for j in 1..n loop
+        if i &lt; j then swap(a[i,j], a[j,i]);   // basic operation
+    end loop
+end loop</code></pre>
+<p>Time = n × n × 1 = n².</p>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp21-q1b">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q1(b)</span><span class="tag marks">10 marks</span></p>
+  <h3 class="qa-q">Consider the following algorithm: (1) ▷ Summing numbers (2) i ← 1 (3) sum ← 0 (4) while i ≤ n Do (5) sum ← sum + i (6) i ← i + 1 (7) end do (8) Print sum. (i) Summarise what this algorithm does in one or two lines. (ii) What is the purpose of line 1? Give a reason. (iii) What type of algorithm is presented here? (iv) Assign Cost (c) and Times (t) to each line and attempt to obtain the Big-O of the algorithm.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <h4>(i) What it does</h4>
+      <p>It computes the sum of the first n positive integers, 1 + 2 + 3 + … + n, and prints the result. (The answer is n(n + 1)/2, but the algorithm adds them one by one.)</p>
+
+      <h4>(ii) Purpose of line 1</h4>
+      <p>Line 1, <code>▷ Summing numbers</code>, is a <strong>comment</strong> (documentation). The symbol ▷ marks the rest of the line as explanatory text.</p>
+      <p><strong>Reason:</strong> it tells the reader what the algorithm is for, but it is not an executable instruction. Comments take no time and are not counted in the running time.</p>
+
+      <h4>(iii) Type of algorithm</h4>
+      <p>It is an <strong>iterative</strong> (non-recursive) algorithm: a simple loop that accumulates a running total. In the manual's classification it is a direct, step-by-step algorithm — sometimes called an <em>accumulator</em> or brute-force loop — not divide and conquer, not recursive, and not dynamic programming.</p>
+
+      <h4>(iv) Cost and times table, then Big-O</h4>
+      <table>
+        <thead><tr><th>Line</th><th>Statement</th><th>Cost</th><th>Times executed</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>▷ Summing numbers</td><td>c₁</td><td>0 (comment)</td><td>0</td></tr>
+          <tr><td>2</td><td>i ← 1</td><td>c₂</td><td>1</td><td>c₂</td></tr>
+          <tr><td>3</td><td>sum ← 0</td><td>c₃</td><td>1</td><td>c₃</td></tr>
+          <tr><td>4</td><td>while i ≤ n</td><td>c₄</td><td>n + 1</td><td>c₄(n + 1)</td></tr>
+          <tr><td>5</td><td>sum ← sum + i</td><td>c₅</td><td>n</td><td>c₅n</td></tr>
+          <tr><td>6</td><td>i ← i + 1</td><td>c₆</td><td>n</td><td>c₆n</td></tr>
+          <tr><td>7</td><td>end do</td><td>—</td><td>—</td><td>0</td></tr>
+          <tr><td>8</td><td>Print sum</td><td>c₇</td><td>1</td><td>c₇</td></tr>
+        </tbody>
+      </table>
+      <p class="markline">Line 4 runs n + 1 times: n successful tests plus the one final test that fails and ends the loop. Saying that is worth a mark.</p>
+      <p><strong>Total running time:</strong></p>
+      <p class="m block">T(n) = c₂ + c₃ + c₄(n + 1) + c₅n + c₆n + c₇<br>
+      T(n) = (c₄ + c₅ + c₆)n + (c₂ + c₃ + c₄ + c₇)<br>
+      T(n) = a·n + b, for constants a and b</p>
+      <p><strong>Big-O:</strong> drop the constant b and the multiplier a, keeping only the leading term:</p>
+      <p class="m block">T(n) = O(n)</p>
+      <p><strong>Conclusion.</strong> The algorithm is <strong>linear</strong>. Best, worst and average case are all Θ(n), because the loop always runs n times whatever the data. Space is Θ(1): two variables. The closed form n(n + 1)/2 could compute the same answer in Θ(1) time, which shows that the better algorithm is the one using the formula, not the loop.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q2">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q2</span><span class="tag marks">20 marks</span></p>
+  <h3 class="qa-q">(a) Write an algorithm or pseudocode to compute the sum and average of all data that are multiples of 3 stored in a linear array A of size n, where n is the length of the array. [12 marks] (b) Attempt to perform the time complexity analysis of your algorithm. [8 marks]</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <h4>(a) Algorithm</h4>
+<pre><code>Algorithm SumAverageMultiplesOf3(A, n)
+1  sum   ← 0
+2  count ← 0
+3  for i ← 1 to n do
+4      if (A[i] mod 3) = 0 then
+5          sum   ← sum + A[i]
+6          count ← count + 1
+7      end if
+8  end for
+9  if count = 0 then
+10     print "No multiples of 3 in the array"
+11     average ← 0
+12 else
+13     average ← sum / count
+14     print sum, average
+15 end if
+16 return sum, average</code></pre>
+      <p><strong>Notes on the design.</strong></p>
+      <ul>
+        <li><code>A[i] mod 3 = 0</code> is the test for a multiple of 3. It works for 0 and for negatives too, since 0 mod 3 = 0 and −9 mod 3 = 0.</li>
+        <li>A separate <code>count</code> is needed. Dividing by n would be wrong: the average of the multiples of 3 is not the average of all n elements.</li>
+        <li>The guard <code>count = 0</code> prevents division by zero, which is the usual way this question is failed.</li>
+      </ul>
+      <h4>Worked example</h4>
+      <p>A = [3, 4, 9, 10, 12, 7], n = 6. Multiples: 3, 9, 12, so sum = 24, count = 3, average = 8.</p>
+
+      <h4>(b) Time complexity analysis</h4>
+      <table>
+        <thead><tr><th>Line</th><th>Cost</th><th>Times</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr><td>1–2</td><td>c₁, c₂</td><td>1 each</td><td>c₁ + c₂</td></tr>
+          <tr><td>3</td><td>c₃</td><td>n + 1</td><td>c₃(n + 1)</td></tr>
+          <tr><td>4</td><td>c₄</td><td>n</td><td>c₄n</td></tr>
+          <tr><td>5–6</td><td>c₅, c₆</td><td>at most n each</td><td>≤ (c₅ + c₆)n</td></tr>
+          <tr><td>9–16</td><td>c₇</td><td>1</td><td>c₇</td></tr>
+        </tbody>
+      </table>
+      <p>Summing:</p>
+      <p class="m block">T(n) = c₃(n + 1) + c₄n + (c₅ + c₆)·k + c₇,  where k = number of multiples of 3, 0 ≤ k ≤ n<br>
+      T(n) = O(n)</p>
+      <p><strong>Best case</strong> (no multiples of 3): the loop still runs n times and the test still runs, so Θ(n).<br>
+      <strong>Worst case</strong> (every element is a multiple of 3): Θ(n) as well.<br>
+      <strong>Average case:</strong> Θ(n).</p>
+      <p><strong>Space:</strong> Θ(1) extra — only <code>sum</code>, <code>count</code>, <code>i</code> and <code>average</code>, whatever n is.</p>
+      <p><strong>Why it cannot be better than linear:</strong> the algorithm must look at every element at least once, because any untouched element could be a multiple of 3. So Ω(n) is a lower bound and Θ(n) is optimal.</p>
+      <p class="markline">Twelve marks for the algorithm: correct signature and initialisation (2), loop and mod-3 test (4), accumulation of sum and count (3), division-by-zero guard and output (3). Eight marks for the analysis: the cost table (3), the sum and simplification (3), the cases and the Ω(n) argument (2).</p>
+    </div>
+  </details>
+</article>
+
+</div>
+
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="chapter-06.html"><span class="pager-dir">← Previous</span><span class="pager-title">6 · Running time &amp; worst case</span></a><a class="pager-link next" href="chapter-08.html"><span class="pager-dir">Next →</span><span class="pager-title">8 · Insertion sort run time</span></a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Built from the University of Ibadan DLC course manual for CSC 236, plus the 2020/21, 2023/24 and 2024/25 past papers. Written for revision, not as a substitute for the manual.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here · CSC 236 Exam Companion</title>
+<meta name="description" content="CSC 236 Algorithm Design and Analysis (University of Ibadan): every chapter explained simply, with all past-paper questions mapped and answered.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c63'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'%3E236%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="navbtn" id="navbtn" aria-label="Open chapter menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CSC 236</span>
+    <span class="brand-sub">Algorithm Design &amp; Analysis</span>
+  </a>
+  <span class="topbar-note">Exam companion</span>
+</header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"><p class="nav-title">Start</p>
+<ul class="nav-list">
+  <li><a href="index.html" class="active" aria-current="page">Study plan &amp; map</a></li>
+  <li><a href="cheatsheet.html">Cheat sheet</a></li>
+  <li><a href="past-papers.html">Past-paper index</a></li>
+</ul>
+<p class="nav-title">Chapters</p>
+<ul class="nav-list">
+  <li><a href="chapter-01.html">1 · Meaning &amp; types of algorithms</a></li>
+  <li><a href="chapter-02.html">2 · Recursion, D&amp;C, backtracking</a></li>
+  <li><a href="chapter-03.html">3 · Bubble, selection, insertion</a></li>
+  <li><a href="chapter-04.html">4 · Quicksort &amp; merge sort</a></li>
+  <li><a href="chapter-05.html">5 · Linear &amp; binary search</a></li>
+  <li><a href="chapter-06.html">6 · Running time &amp; worst case</a></li>
+  <li><a href="chapter-07.html">7 · Big-O &amp; counting steps</a></li>
+  <li><a href="chapter-08.html">8 · Insertion sort run time</a></li>
+  <li><a href="chapter-09.html">9 · Merge &amp; quicksort analysis</a></li>
+  <li><a href="chapter-10.html">10 · Θ, O, Ω, o, ω</a></li>
+  <li><a href="chapter-11.html">11 · Substitution method</a></li>
+  <li><a href="chapter-12.html">12 · Recursion-tree method</a></li>
+  <li><a href="chapter-13.html">13 · Master theorem</a></li>
+</ul>
+</aside>
+  <main class="content" id="main"><p class="kicker">University of Ibadan · CSC 236</p>
+<h1>Algorithm Design and Analysis — the whole course, chapter by chapter</h1>
+<p class="lead">This site explains every chapter of the CSC 236 course manual in plain English, then answers every past-paper question that belongs to that chapter. Work through it in order once. After that, use the <a href="past-papers.html">past-paper index</a> to test yourself paper by paper.</p>
+
+<div class="chips">
+  <span class="tag chapter">13 chapters</span>
+  <span class="tag chapter">3 past papers</span>
+  <span class="tag chapter">Every PQ answered</span>
+  <span class="tag chapter">Printable</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the exam looks like</div>
+  <p><strong>2020/21 paper:</strong> answer question 1 and any other two. 2 hours. Question 1 is compulsory and mixes definitions, complexity, algorithm tracing, sorting and divide-and-conquer.</p>
+  <p><strong>2023/24 paper (DLC/ODL):</strong> answer any 3 questions. 1 hour 30 minutes. Heavy on definitions, algorithm writing with time analysis, and four Master Theorem recurrences.</p>
+  <p><strong>2024/25 paper:</strong> answer question 1 and any other two. 1 hour. Question 1 is compulsory: definitions, recursion vs iteration, divide-and-conquer, ternary search. Then quicksort, correctness, a bubble-sort-style routine, the Master Theorem and the five notations.</p>
+  <p class="markline">Notice the pattern: every paper opens with "what is an algorithm", then asks you to write or trace a small algorithm, then asks for a recurrence or a complexity. Learn those three moves and you can answer most of every paper.</p>
+</div>
+
+<h2 id="how-to-use">How to use this site</h2>
+<div class="grid">
+  <div class="card">
+    <h3>1. Read the chapter notes</h3>
+    <p>Each chapter page follows the manual: the idea, the formal definition, a worked example, then the traps examiners look for.</p>
+  </div>
+  <div class="card">
+    <h3>2. Answer the PQ block</h3>
+    <p>At the bottom of each chapter are the real past-paper questions for that chapter, with marks and a full model answer. Try first, then open the answer.</p>
+  </div>
+  <div class="card">
+    <h3>3. Drill the cheat sheet</h3>
+    <p>The <a href="cheatsheet.html">cheat sheet</a> holds every formula and every "define X" sentence you must be able to produce from memory.</p>
+  </div>
+</div>
+
+<h2 id="map">Chapter map and where the marks come from</h2>
+<table>
+  <thead>
+    <tr><th>Chapter</th><th>What it gives you</th><th>Past-paper weight</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="chapter-01.html">1. Meaning and types of algorithms</a></td><td>Definitions, correctness, 8 algorithm types, writing formal algorithms</td><td>Very high — every paper starts here</td></tr>
+    <tr><td><a href="chapter-02.html">2. Problem-solving techniques</a></td><td>Recursion vs iteration, divide-and-conquer idea, backtracking</td><td>High — 2024/25 Q1(b), 2023/24 Q1</td></tr>
+    <tr><td><a href="chapter-03.html">3. Sorting I</a></td><td>Bubble, selection and insertion sort, with code</td><td>Medium — 2024/25 Q3 routine</td></tr>
+    <tr><td><a href="chapter-04.html">4. Sorting II</a></td><td>Quicksort, partitioning, pivot choice, merge sort</td><td>Very high — a full 10–20 mark question on most papers</td></tr>
+    <tr><td><a href="chapter-05.html">5. Searching</a></td><td>Linear, binary, ternary search</td><td>Medium — 2024/25 Q1(e)</td></tr>
+    <tr><td><a href="chapter-06.html">6. Analysis of algorithms</a></td><td>Running time, space, best/worst/average case</td><td>High — 2024/25 Q2(b), 2023/24 Q4(d)</td></tr>
+    <tr><td><a href="chapter-07.html">7. Big-O and basic analysis</a></td><td>O rules, counting steps, cost/times tables</td><td>Very high — 2020/21 Q1(b), 2023/24 Q2</td></tr>
+    <tr><td><a href="chapter-08.html">8. Insertion sort run time</a></td><td>The cost-and-times table, order of growth</td><td>Medium — supports Q1(b) of 2020/21</td></tr>
+    <tr><td><a href="chapter-09.html">9. Analysing D&amp;C</a></td><td>Merge sort and quicksort recurrences, all three cases</td><td>High — 2020/21 Q4, 2023/24 Q1(c)(d)</td></tr>
+    <tr><td><a href="chapter-10.html">10. Growth of functions</a></td><td>Θ, O, Ω, o, ω with diagrams and limits</td><td>High — 2024/25 Q5</td></tr>
+    <tr><td><a href="chapter-11.html">11. Substitution method</a></td><td>Guess and prove by induction</td><td>Medium — 2020/21 Q1(a)(iv)</td></tr>
+    <tr><td><a href="chapter-12.html">12. Recursion-tree method</a></td><td>Draw the tree, sum the levels</td><td>Low but it explains the Master Theorem</td></tr>
+    <tr><td><a href="chapter-13.html">13. Master Theorem</a></td><td>The three cases and every worked recurrence</td><td>Very high — 2023/24 Q3 is 20 marks</td></tr>
+  </tbody>
+</table>
+
+<h2 id="plan">A seven-day plan</h2>
+<ol>
+  <li><strong>Day 1:</strong> Chapters 1 and 2. Write the definition of an algorithm, the eight categories, and the recursion-vs-iteration table from memory.</li>
+  <li><strong>Day 2:</strong> Chapters 3 and 4. Hand-trace bubble sort, selection sort, one partition, and one merge on paper.</li>
+  <li><strong>Day 3:</strong> Chapter 5 plus the algorithm-writing questions (2020/21 Q2, 2023/24 Q2). Write each algorithm in pseudocode, then in Java.</li>
+  <li><strong>Day 4:</strong> Chapters 6, 7 and 8. Build the cost-and-times table for the summing algorithm and for insertion sort.</li>
+  <li><strong>Day 5:</strong> Chapters 9 and 10. Derive T(n) for merge sort and quicksort; draw all five notation diagrams.</li>
+  <li><strong>Day 6:</strong> Chapters 11, 12 and 13. Solve ten recurrences with the Master Theorem until it is automatic.</li>
+  <li><strong>Day 7:</strong> Full papers under time. 2020/21 in 2 hours, then 2023/24 and 2024/25.</li>
+</ol>
+
+<div class="box tip">
+  <div class="box-title">The five sentences that earn easy marks</div>
+  <ol>
+    <li>An algorithm is a finite sequence of unambiguous instructions that transforms a set of inputs into a set of outputs and always halts.</li>
+    <li>An algorithm is correct if, for every legal input, it halts and returns the right output.</li>
+    <li>Time complexity T(n) is the number of basic operations an algorithm performs as a function of input size n.</li>
+    <li>Divide and conquer: divide the problem, conquer the subproblems recursively, combine the results.</li>
+    <li>The Master Theorem compares f(n) with n<sup>log<sub>b</sub>a</sup> and the larger one wins.</li>
+  </ol>
+</div>
+
+    <nav class="pager" aria-label="Page navigation"><span></span><a class="pager-link next" href="cheatsheet.html"><span class="pager-dir">Next →</span><span class="pager-title">Cheat sheet</span></a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Built from the University of Ibadan DLC course manual for CSC 236, plus the 2020/21, 2023/24 and 2024/25 past papers. Written for revision, not as a substitute for the manual.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

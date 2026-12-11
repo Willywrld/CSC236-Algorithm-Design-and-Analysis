@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Running Time of Insertion Sort · CSC 236 Exam Companion</title>
+<meta name="description" content="CSC 236 Algorithm Design and Analysis (University of Ibadan): every chapter explained simply, with all past-paper questions mapped and answered.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c63'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'%3E236%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="navbtn" id="navbtn" aria-label="Open chapter menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CSC 236</span>
+    <span class="brand-sub">Algorithm Design &amp; Analysis</span>
+  </a>
+  <span class="topbar-note">Exam companion</span>
+</header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"><p class="nav-title">Start</p>
+<ul class="nav-list">
+  <li><a href="index.html">Study plan &amp; map</a></li>
+  <li><a href="cheatsheet.html">Cheat sheet</a></li>
+  <li><a href="past-papers.html">Past-paper index</a></li>
+</ul>
+<p class="nav-title">Chapters</p>
+<ul class="nav-list">
+  <li><a href="chapter-01.html">1 · Meaning &amp; types of algorithms</a></li>
+  <li><a href="chapter-02.html">2 · Recursion, D&amp;C, backtracking</a></li>
+  <li><a href="chapter-03.html">3 · Bubble, selection, insertion</a></li>
+  <li><a href="chapter-04.html">4 · Quicksort &amp; merge sort</a></li>
+  <li><a href="chapter-05.html">5 · Linear &amp; binary search</a></li>
+  <li><a href="chapter-06.html">6 · Running time &amp; worst case</a></li>
+  <li><a href="chapter-07.html">7 · Big-O &amp; counting steps</a></li>
+  <li><a href="chapter-08.html" class="active" aria-current="page">8 · Insertion sort run time</a></li>
+  <li><a href="chapter-09.html">9 · Merge &amp; quicksort analysis</a></li>
+  <li><a href="chapter-10.html">10 · Θ, O, Ω, o, ω</a></li>
+  <li><a href="chapter-11.html">11 · Substitution method</a></li>
+  <li><a href="chapter-12.html">12 · Recursion-tree method</a></li>
+  <li><a href="chapter-13.html">13 · Master theorem</a></li>
+</ul>
+</aside>
+  <main class="content" id="main"><p class="kicker">Chapter 8 · Study Session 8</p>
+<h1>Running Time of Insertion Sort</h1>
+<p class="lead">The course's one fully worked cost analysis. It turns pseudocode into a formula, the formula into a case (best or worst), and the case into Θ. Learn this page and the 2020/21 cost-and-times question becomes easy.</p>
+
+<div class="chips">
+  <span class="tag chapter">Cost &amp; times</span>
+  <span class="tag chapter">Best case</span>
+  <span class="tag chapter">Worst case</span>
+  <span class="tag chapter">Order of growth</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>"Explain the running time of insertion sort" and "define the order of growth". The same skill — attach a cost c<sub>i</sub> and a count t<sub>i</sub> to each line, multiply, add, then keep the leading term — is what 2020/21 Q1(b)(iv) asks for on the summing algorithm. The practice question at the end of this page repeats it.</p>
+</div>
+
+<h2 id="table">8.1 The cost-and-times table</h2>
+<p>Take the insertion sort procedure. For each j = 2, 3, …, n, let <strong>t<sub>j</sub></strong> be the number of times the <code>while</code> test in the inner loop is executed for that value of j. Comments are not executable, so they cost nothing.</p>
+<p>The running time of the algorithm is the sum of the running times of the statements executed. A statement that costs c<sub>i</sub> and runs m times contributes c<sub>i</sub>m.</p>
+<table>
+  <thead><tr><th>Line</th><th>Statement</th><th>Cost</th><th>Times</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>for j ← 2 to n</td><td>c₁</td><td>n</td></tr>
+    <tr><td>2</td><td>key ← A[j]</td><td>c₂</td><td>n − 1</td></tr>
+    <tr><td>3</td><td>i ← j − 1</td><td>c₃</td><td>n − 1</td></tr>
+    <tr><td>4</td><td>while i &gt; 0 and A[i] &gt; key</td><td>c₄</td><td>Σ<sub>j=2..n</sub> t<sub>j</sub></td></tr>
+    <tr><td>5</td><td>A[i + 1] ← A[i]</td><td>c₅</td><td>Σ<sub>j=2..n</sub> (t<sub>j</sub> − 1)</td></tr>
+    <tr><td>6</td><td>i ← i − 1</td><td>c₆</td><td>Σ<sub>j=2..n</sub> (t<sub>j</sub> − 1)</td></tr>
+    <tr><td>7</td><td>A[i + 1] ← key</td><td>c₇</td><td>n − 1</td></tr>
+  </tbody>
+</table>
+<p>Summing the products of cost and times:</p>
+<p class="m block">T(n) = c₁n + (c₂ + c₃ + c₇)(n − 1) + c₄Σt<sub>j</sub> + (c₅ + c₆)Σ(t<sub>j</sub> − 1)</p>
+<p>Everything now depends on the t<sub>j</sub> values, which depend on the data.</p>
+
+<h2 id="best">Best case — the array is already sorted</h2>
+<p>For each j, the test <code>A[i] &gt; key</code> fails immediately because A[j−1] ≤ A[j]. So t<sub>j</sub> = 1 for every j.</p>
+<p class="m block">T<sub>min</sub>(n) = c₁n + (c₂ + c₃ + c₄ + c₇)(n − 1)<br>
+= (c₁ + c₂ + c₃ + c₄ + c₇)n − (c₂ + c₃ + c₄ + c₇)</p>
+<p>This is <span class="m">an + b</span> for constants a and b, so it is a <strong>linear function of n</strong>:</p>
+<p class="m block">T<sub>min</sub>(n) = Θ(n)</p>
+
+<h2 id="worst">Worst case — the array is in reverse order</h2>
+<p>Every element A[j] must be compared with every element of the sorted part A[1…j−1], so t<sub>j</sub> = j.</p>
+<p>Using the two standard sums:</p>
+<p class="m block">Σ<sub>j=2..n</sub> j = n(n + 1)/2 − 1        and        Σ<sub>j=2..n</sub> (j − 1) = n(n − 1)/2</p>
+<p>Substituting:</p>
+<p class="m block">T<sub>max</sub>(n) = c₁n + (c₂ + c₃ + c₇)(n − 1) + c₄(n(n + 1)/2 − 1) + (c₅ + c₆)(n(n − 1)/2)<br>
+= (c₄/2 + c₅/2 + c₆/2)n² + (c₁ + c₂ + c₃ + c₇ + c₄/2 − c₅/2 − c₆/2)n − (c₂ + c₃ + c₇ + c₄)</p>
+<p>This is <span class="m">an² + bn + c</span>, a <strong>quadratic function of n</strong>:</p>
+<p class="m block">T<sub>max</sub>(n) = Θ(n²)</p>
+
+<h2 id="average">Average case</h2>
+<p>On average, about half of the sorted part is greater than the key, so t<sub>j</sub> ≈ j/2. The sum is still quadratic, so T<sub>avg</sub>(n) = Θ(n²) as well — but with a smaller constant, roughly half the worst case.</p>
+<p>One problem with average-case analysis is that "average" is not defined by the algorithm. It needs an assumption about the inputs — here, that all n! permutations are equally likely. Often we simply assume that all inputs of a given size are equally likely.</p>
+
+<h2 id="growth">8.2 Order of growth</h2>
+<p>We ignored the real cost of each statement by using constants c<sub>i</sub>. Now we ignore the constants too. What remains is the <strong>rate of growth</strong>, or <strong>order of growth</strong>, of the running time.</p>
+<ul>
+  <li>Consider only the <strong>leading term</strong> (an²), because lower-order terms are insignificant for large n.</li>
+  <li>Ignore the <strong>leading coefficient</strong> (a), because a constant multiplier does not change the rate of growth.</li>
+</ul>
+<p>So insertion sort has worst-case running time <strong>Θ(n²)</strong> — "theta of n squared". The definition of Θ comes in Chapter 10; for now read it as "grows like n², up to constant factors".</p>
+<p>One algorithm is more efficient than another if its worst-case running time has a <strong>lower</strong> order of growth. This ranking can be wrong for small inputs — a Θ(n²) algorithm with tiny constants can beat a Θ(n log n) one on ten items — but for large enough inputs the lower growth always wins.</p>
+
+<div class="box tip">
+  <div class="box-title">Why the constants are dropped in practice</div>
+  <p>Machine speed, compiler and coding details all hide inside the c<sub>i</sub>. Two machines can differ by a factor of a hundred, so a formula that reports c<sub>i</sub> values exactly is reporting the machine, not the algorithm. The order of growth is the part that belongs to the algorithm.</p>
+</div>
+
+<h2 id="practice">Practice question (same style as 2020/21 Q1(b)(iv))</h2>
+<div class="qa">
+  <p class="qa-meta"><span class="tag paper">Practice</span><span class="tag marks">7 marks</span></p>
+  <h3 class="qa-q">Assign cost and times to each line of selection sort and derive its Big-O.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+<pre><code>1  for i ← 1 to n - 1 do
+2      small ← i
+3      for j ← i + 1 to n do
+4          if A[j] &lt; A[small] then small ← j
+5      swap A[small], A[i]</code></pre>
+      <table>
+        <thead><tr><th>Line</th><th>Cost</th><th>Times</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>c₁</td><td>n</td></tr>
+          <tr><td>2</td><td>c₂</td><td>n − 1</td></tr>
+          <tr><td>3</td><td>c₃</td><td>Σ<sub>i=1..n−1</sub>(n − i + 1) = n(n − 1)/2 + (n − 1)</td></tr>
+          <tr><td>4</td><td>c₄</td><td>n(n − 1)/2</td></tr>
+          <tr><td>5</td><td>c₅</td><td>n − 1</td></tr>
+        </tbody>
+      </table>
+      <p class="m block">T(n) = c₁n + c₂(n − 1) + c₃(n(n−1)/2 + n − 1) + c₄n(n−1)/2 + c₅(n − 1)</p>
+      <p>Every term with n² has the same count in all cases, because the inner loop always runs to the end. Keeping the leading term:</p>
+      <p class="m block">T(n) = Θ(n²)  in the best, average and worst case</p>
+      <p>Space: Θ(1) — one extra variable <code>small</code> and one <code>temp</code>.</p>
+    </div>
+  </details>
+</div>
+
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="chapter-07.html"><span class="pager-dir">← Previous</span><span class="pager-title">7 · Big-O &amp; counting steps</span></a><a class="pager-link next" href="chapter-09.html"><span class="pager-dir">Next →</span><span class="pager-title">9 · Merge &amp; quicksort analysis</span></a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Built from the University of Ibadan DLC course manual for CSC 236, plus the 2020/21, 2023/24 and 2024/25 past papers. Written for revision, not as a substitute for the manual.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

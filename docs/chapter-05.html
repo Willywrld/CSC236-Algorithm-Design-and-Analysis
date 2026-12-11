@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Searching — Linear and Binary · CSC 236 Exam Companion</title>
+<meta name="description" content="CSC 236 Algorithm Design and Analysis (University of Ibadan): every chapter explained simply, with all past-paper questions mapped and answered.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c63'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'%3E236%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="navbtn" id="navbtn" aria-label="Open chapter menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CSC 236</span>
+    <span class="brand-sub">Algorithm Design &amp; Analysis</span>
+  </a>
+  <span class="topbar-note">Exam companion</span>
+</header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"><p class="nav-title">Start</p>
+<ul class="nav-list">
+  <li><a href="index.html">Study plan &amp; map</a></li>
+  <li><a href="cheatsheet.html">Cheat sheet</a></li>
+  <li><a href="past-papers.html">Past-paper index</a></li>
+</ul>
+<p class="nav-title">Chapters</p>
+<ul class="nav-list">
+  <li><a href="chapter-01.html">1 · Meaning &amp; types of algorithms</a></li>
+  <li><a href="chapter-02.html">2 · Recursion, D&amp;C, backtracking</a></li>
+  <li><a href="chapter-03.html">3 · Bubble, selection, insertion</a></li>
+  <li><a href="chapter-04.html">4 · Quicksort &amp; merge sort</a></li>
+  <li><a href="chapter-05.html" class="active" aria-current="page">5 · Linear &amp; binary search</a></li>
+  <li><a href="chapter-06.html">6 · Running time &amp; worst case</a></li>
+  <li><a href="chapter-07.html">7 · Big-O &amp; counting steps</a></li>
+  <li><a href="chapter-08.html">8 · Insertion sort run time</a></li>
+  <li><a href="chapter-09.html">9 · Merge &amp; quicksort analysis</a></li>
+  <li><a href="chapter-10.html">10 · Θ, O, Ω, o, ω</a></li>
+  <li><a href="chapter-11.html">11 · Substitution method</a></li>
+  <li><a href="chapter-12.html">12 · Recursion-tree method</a></li>
+  <li><a href="chapter-13.html">13 · Master theorem</a></li>
+</ul>
+</aside>
+  <main class="content" id="main"><p class="kicker">Chapter 5 · Study Session 5</p>
+<h1>Searching — Linear, Binary and Ternary</h1>
+<p class="lead">How to find one value in a list. Linear search checks everything. Binary search halves the list. Ternary search thirds it. The chapter is short, but the 2024/25 paper gives 10 marks to ternary search.</p>
+
+<div class="chips">
+  <span class="tag chapter">Linear search</span>
+  <span class="tag chapter">Binary search</span>
+  <span class="tag chapter">Ternary search</span>
+  <span class="tag chapter">Sorted list requirement</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>Define linear (sequential) search, explain binary search and its prerequisite, and write the ternary search algorithm with its time complexity. Note the phrase "the list must be sorted" — it is the most examined sentence in this chapter.</p>
+</div>
+
+<h2 id="linear">5.1 Linear or sequential search</h2>
+<p><strong>Definition.</strong> Linear search compares the search key with the elements of the list one after another, from the start, until it finds a match or reaches the end of the list. If it matches, it returns the index of the matching element. If it reaches the end without a match, the search fails. It is also called <em>sequential search</em>.</p>
+<pre><code>LinearSearch(A, n, x)
+1  for i ← 1 to n do
+2      if A[i] = x then return i
+3  return 0            // not found</code></pre>
+<h3>Analysis</h3>
+<ul>
+  <li><strong>Best case:</strong> 1 comparison — the first element is the key. Θ(1).</li>
+  <li><strong>Worst case:</strong> n comparisons — the key is last, or absent. Θ(n).</li>
+  <li><strong>Average case:</strong> about n/2 comparisons, which is still Θ(n).</li>
+  <li><strong>Space:</strong> Θ(1).</li>
+</ul>
+<p>Searching all n elements this way costs about n × n/2, so it is O(n²) overall. Linear search is therefore preferable only when <strong>n is small</strong>; for large n the difference between n and n² is enormous. It does not need the list to be sorted.</p>
+
+<h2 id="binary">5.2 Binary search</h2>
+<p><strong>Prerequisite: the list must be sorted.</strong> Binary search cannot work on an unsorted list, because it decides which half to discard by comparing with the middle element.</p>
+<p><strong>Idea.</strong> Compare the key with the element roughly in the middle. If it matches, stop. If the list is ascending and the key is smaller, the answer must be in the lower half; if the key is larger, it must be in the upper half. Repeat on that half. Each step throws away half the remaining data.</p>
+<h3>Recursive algorithm</h3>
+<pre><code>BinarySearch(A, start, finish, x)
+1  if start &gt; finish then return 0        // not found
+2  middle ← ⌊(start + finish) / 2⌋
+3  if A[middle] = x then return middle
+4  else if x &lt; A[middle] then
+5      return BinarySearch(A, start, middle - 1, x)
+6  else
+7      return BinarySearch(A, middle + 1, finish, x)</code></pre>
+<h3>Iterative procedure</h3>
+<pre><code>BinarySearch(A, n, x)
+1  L ← 0;  u ← n - 1;  flag ← 0
+2  while L ≤ u do
+3      mid ← (L + u) / 2
+4      if A[mid] = x then
+5          print position mid + 1;  flag ← 1;  break
+6      else if A[mid] &lt; x then L ← mid + 1
+7      else u ← mid - 1
+8  if flag = 0 then print "not present"</code></pre>
+<h3>Analysis</h3>
+<p>The number of comparisons is at most ⌈log₂ n⌉ + 1, because the size of the search range halves each time: n → n/2 → n/4 → … → 1, which takes log₂ n steps. So binary search is <strong>Θ(log n)</strong>, and searching n elements with it costs <strong>O(n log n)</strong>.</p>
+<table>
+  <thead><tr><th>n</th><th>Linear, worst case</th><th>Binary, worst case</th></tr></thead>
+  <tbody>
+    <tr><td>16</td><td>16</td><td>5</td></tr>
+    <tr><td>1 024</td><td>1 024</td><td>11</td></tr>
+    <tr><td>1 048 576</td><td>1 048 576</td><td>21</td></tr>
+  </tbody>
+</table>
+
+<h2 id="ternary">5.3 Ternary search (2024/25 addition)</h2>
+<p><strong>Idea.</strong> Divide the sorted list into three roughly equal parts instead of two. Two mid-points are needed:</p>
+<p class="m block">mid1 = l + ⌊(r − l)/3⌋        mid2 = r − ⌊(r − l)/3⌋</p>
+<p>Compare the key x with A[mid1] and A[mid2]:</p>
+<ul>
+  <li>if x = A[mid1], return mid1;</li>
+  <li>if x = A[mid2], return mid2;</li>
+  <li>if x &lt; A[mid1], search the first third [l, mid1 − 1];</li>
+  <li>if x &gt; A[mid2], search the last third [mid2 + 1, r];</li>
+  <li>otherwise x lies strictly between the two mid-points, so search the middle third [mid1 + 1, mid2 − 1].</li>
+</ul>
+<pre><code>TernarySearch(A, l, r, x)
+1  if l &gt; r then return -1                      // not found
+2  mid1 ← l + ⌊(r - l)/3⌋
+3  mid2 ← r - ⌊(r - l)/3⌋
+4  if A[mid1] = x then return mid1
+5  if A[mid2] = x then return mid2
+6  if x &lt; A[mid1] then
+7      return TernarySearch(A, l, mid1 - 1, x)
+8  else if x &gt; A[mid2] then
+9      return TernarySearch(A, mid2 + 1, r, x)
+10 else
+11     return TernarySearch(A, mid1 + 1, mid2 - 1, x)</code></pre>
+<p><strong>Analysis.</strong> Each call does a constant amount of work and recurs on one third of the list:</p>
+<p class="m block">T(n) = T(n/3) + Θ(1)  ⟹  T(n) = Θ(log₃ n) = Θ(log n)</p>
+<p><strong>Comparison with binary search.</strong> Both are Θ(log n) asymptotically, but ternary search makes two comparisons per level while reducing the data by a factor of 3; binary search makes one comparison per level with a factor of 2. In terms of comparisons, binary search is slightly better (log₂ n vs 2 log₃ n ≈ 1.26 log₂ n). Ternary search is worth knowing, not worth using.</p>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp25-q1e">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q1(e)</span><span class="tag marks">10 marks</span></p>
+  <h3 class="qa-q">Ternary Search Algorithm (TSA) has been proposed to be a better solution over the existing linear and binary search algorithms. The TSA divides an ordered list into three rough partitions, with two mid-pointers. During the search, the mid-point elements are compared with the search-element to determine if any of the elements at the mid-points matches the element being searched. Otherwise, x is searched in the appropriate partition of the list. Write a recursive algorithm or code for the Ternary Search Algorithm. What would be the time complexity of the algorithm?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <h4>1. Recursive algorithm</h4>
+      <p><strong>Precondition:</strong> A is sorted in ascending order, and the search runs on A[l … r].</p>
+<pre><code>Function TernarySearch(A, l, r, x)
+    // A: sorted array, l: left index, r: right index, x: search key
+    if l &gt; r then
+        return -1                        // element is not in the list
+    end if
+
+    mid1 ← l + ⌊(r - l) / 3⌋
+    mid2 ← r - ⌊(r - l) / 3⌋
+
+    if A[mid1] = x then
+        return mid1
+    end if
+    if A[mid2] = x then
+        return mid2
+    end if
+
+    if x &lt; A[mid1] then
+        return TernarySearch(A, l, mid1 - 1, x)        // first third
+    else if x &gt; A[mid2] then
+        return TernarySearch(A, mid2 + 1, r, x)        // last third
+    else
+        return TernarySearch(A, mid1 + 1, mid2 - 1, x) // middle third
+    end if
+End Function</code></pre>
+
+      <h4>2. The same in Java</h4>
+<pre><code>public static int ternarySearch(int[] A, int l, int r, int x) {
+    if (l &gt; r) return -1;                       // base case: not found
+
+    int mid1 = l + (r - l) / 3;
+    int mid2 = r - (r - l) / 3;
+
+    if (A[mid1] == x) return mid1;
+    if (A[mid2] == x) return mid2;
+
+    if (x &lt; A[mid1]) {
+        return ternarySearch(A, l, mid1 - 1, x);
+    } else if (x &gt; A[mid2]) {
+        return ternarySearch(A, mid2 + 1, r, x);
+    } else {
+        return ternarySearch(A, mid1 + 1, mid2 - 1, x);
+    }
+}</code></pre>
+
+      <h4>3. Time complexity</h4>
+      <p>Each call does a constant amount of work (two index computations and at most two comparisons) and then recurses on <strong>one third</strong> of the list. The recurrence is</p>
+      <p class="m block">T(n) = T(n/3) + Θ(1),  with T(1) = Θ(1)</p>
+      <p>This is Master Theorem case 2 with a = 1, b = 3, f(n) = Θ(1) and n<sup>log₃1</sup> = n⁰ = 1, so</p>
+      <p class="m block">T(n) = Θ(log₃ n) = Θ(log n)</p>
+      <p>More directly: the list shrinks by a factor of 3 each level, so the number of levels is log₃ n until the range becomes empty.</p>
+      <p><strong>Best case:</strong> Θ(1) — the key is at a mid-point on the first call.<br>
+      <strong>Worst case:</strong> Θ(log₃ n).<br>
+      <strong>Space:</strong> Θ(log₃ n) stack frames for the recursive version, Θ(1) if written with a loop.</p>
+
+      <h4>4. Is it "better" than binary search?</h4>
+      <p>Both are Θ(log n), so neither is asymptotically better. In number of comparisons ternary search is worse: about 2 log₃ n ≈ 1.26 log₂ n comparisons against log₂ n. It removes more elements per step (two thirds instead of one half) but pays two comparisons instead of one. It is normally preferred only when each comparison is very cheap and memory access is the bottleneck.</p>
+      <p class="markline">Ten marks: algorithm structure and base case (4), the two mid-points and the three branches (3), the recurrence and Θ(log n) (3).</p>
+    </div>
+  </details>
+</article>
+
+</div>
+
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="chapter-04.html"><span class="pager-dir">← Previous</span><span class="pager-title">4 · Quicksort &amp; merge sort</span></a><a class="pager-link next" href="chapter-06.html"><span class="pager-dir">Next →</span><span class="pager-title">6 · Running time &amp; worst case</span></a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Built from the University of Ibadan DLC course manual for CSC 236, plus the 2020/21, 2023/24 and 2024/25 past papers. Written for revision, not as a substitute for the manual.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

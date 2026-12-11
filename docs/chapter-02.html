@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Problem-Solving Techniques · CSC 236 Exam Companion</title>
+<meta name="description" content="CSC 236 Algorithm Design and Analysis (University of Ibadan): every chapter explained simply, with all past-paper questions mapped and answered.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c63'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'%3E236%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="navbtn" id="navbtn" aria-label="Open chapter menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CSC 236</span>
+    <span class="brand-sub">Algorithm Design &amp; Analysis</span>
+  </a>
+  <span class="topbar-note">Exam companion</span>
+</header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"><p class="nav-title">Start</p>
+<ul class="nav-list">
+  <li><a href="index.html">Study plan &amp; map</a></li>
+  <li><a href="cheatsheet.html">Cheat sheet</a></li>
+  <li><a href="past-papers.html">Past-paper index</a></li>
+</ul>
+<p class="nav-title">Chapters</p>
+<ul class="nav-list">
+  <li><a href="chapter-01.html">1 · Meaning &amp; types of algorithms</a></li>
+  <li><a href="chapter-02.html" class="active" aria-current="page">2 · Recursion, D&amp;C, backtracking</a></li>
+  <li><a href="chapter-03.html">3 · Bubble, selection, insertion</a></li>
+  <li><a href="chapter-04.html">4 · Quicksort &amp; merge sort</a></li>
+  <li><a href="chapter-05.html">5 · Linear &amp; binary search</a></li>
+  <li><a href="chapter-06.html">6 · Running time &amp; worst case</a></li>
+  <li><a href="chapter-07.html">7 · Big-O &amp; counting steps</a></li>
+  <li><a href="chapter-08.html">8 · Insertion sort run time</a></li>
+  <li><a href="chapter-09.html">9 · Merge &amp; quicksort analysis</a></li>
+  <li><a href="chapter-10.html">10 · Θ, O, Ω, o, ω</a></li>
+  <li><a href="chapter-11.html">11 · Substitution method</a></li>
+  <li><a href="chapter-12.html">12 · Recursion-tree method</a></li>
+  <li><a href="chapter-13.html">13 · Master theorem</a></li>
+</ul>
+</aside>
+  <main class="content" id="main"><p class="kicker">Chapter 2 · Study Session 2</p>
+<h1>Problem-Solving Techniques</h1>
+<p class="lead">Recursion, iteration, divide and conquer, and backtracking. These four ideas are the vocabulary the rest of the course is written in, and the 2024/25 paper spends 17 marks on them in question 1 alone.</p>
+
+<div class="chips">
+  <span class="tag chapter">Recursion</span>
+  <span class="tag chapter">Recursion vs iteration</span>
+  <span class="tag chapter">Divide and conquer</span>
+  <span class="tag chapter">Backtracking</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>Define recursion; compare recursion with iteration (six marks, so six points); describe the divide-and-conquer strategy and show how merge sort uses it; give a real-world example where simple recursion is appropriate. Every one of those is answered at the bottom of this page.</p>
+</div>
+
+<h2 id="recursion">2.1 Recursion</h2>
+<p><strong>Recursion</strong> is a principle that defines something in terms of smaller instances of itself. In computing it is supported by <em>recursive functions</em>: functions that call themselves, with each call working on a smaller or more refined input until the answer is trivial.</p>
+<p>Every recursive function needs exactly two parts:</p>
+<ol>
+  <li><strong>A base case.</strong> The simplest case, solved directly with no further call. This is what stops the recursion.</li>
+  <li><strong>A recursive step.</strong> The problem is split into a piece the function already knows how to solve and a smaller piece of the same kind, which is handed to a fresh copy of the function. The step must return a value, because that value is combined with the known piece.</li>
+</ol>
+<p>While the inner calls run, the outer call has not finished. This is why recursion uses stack memory: each active call keeps its own variables.</p>
+
+<h3>Example 1: addition by counting up</h3>
+<pre><code>int add(int pk, int pm) {
+    if (pm == 0) return pk;          // base case
+    else return 1 + add(pk, pm - 1); // recursive step
+}</code></pre>
+<p>So <code>add(x, y) = x</code> when y = 0, and <code>1 + add(x, y−1)</code> when y &gt; 0. Trace <code>add(3, 2)</code>:</p>
+<pre><code>add(3,2) = 1 + add(3,1)
+add(3,1) = 1 + add(3,0)
+add(3,0) = 3
+add(3,1) = 1 + 3 = 4
+add(3,2) = 1 + 4 = 5</code></pre>
+<p>The terminating condition is <code>pm = 0</code>; the recursive condition is <code>pm &gt; 0</code>.</p>
+
+<h3>Example 2: factorial</h3>
+<pre><code>long fac(int n) {
+    if (n &lt;= 1) return 1;        // base case
+    else return n * fac(n - 1);  // recursive step
+}</code></pre>
+<p>The iterative version uses a loop and no extra calls:</p>
+<pre><code>long fac(int n) {
+    long f = 1;
+    for (int i = n; i &gt;= 2; i--) f = f * i;
+    return f;
+}</code></pre>
+
+<h3>Example 3: Fibonacci</h3>
+<p>The series is 0, 1, 1, 2, 3, 5, 8, 13, 21, …; each term is the sum of the two before it, and the ratio of successive terms approaches 1.618, the golden ratio.</p>
+<pre><code>Fib(0) = 0
+Fib(1) = 1
+Fib(n) = Fib(n-1) + Fib(n-2)   for n &gt; 1
+
+long fib(int n) {
+    if (n == 0 || n == 1) return n;      // base case
+    else return fib(n-1) + fib(n-2);     // two recursive calls
+}</code></pre>
+<p>This version is correct but expensive: it recomputes the same values many times, giving exponential time O(φ<sup>n</sup>). Adding a table of results turns it into the dynamic-programming version, which is Θ(n).</p>
+
+<h2 id="compare">2.1.1 Recursion compared with iteration</h2>
+<table>
+  <thead><tr><th>Point</th><th>Iteration</th><th>Recursion</th></tr></thead>
+  <tbody>
+    <tr><td>Control statement</td><td>A repetition statement: for, while, do-while</td><td>A selection statement: if, if-else, switch</td></tr>
+    <tr><td>How repetition happens</td><td>Explicitly, by looping</td><td>Implicitly, by repeated function calls</td></tr>
+    <tr><td>Termination test</td><td>The loop condition becomes false</td><td>A base case is recognised</td></tr>
+    <tr><td>How it approaches the end</td><td>A counter is changed until the condition fails</td><td>The problem gets simpler until it is the base case</td></tr>
+    <tr><td>Infinite form</td><td>An infinite loop when the condition never fails</td><td>Infinite recursion when the step never approaches the base case</td></tr>
+    <tr><td>Memory</td><td>O(1) extra, one frame</td><td>O(depth) stack frames; each call copies the variables</td></tr>
+    <tr><td>Speed</td><td>Usually faster: no call overhead</td><td>Slower: call overhead in time and memory</td></tr>
+    <tr><td>Best for</td><td>Simple repetition over a range</td><td>Problems that are naturally self-similar: trees, divide and conquer, backtracking</td></tr>
+  </tbody>
+</table>
+<p>Both are based on a control statement, both repeat work, both need a termination test, and both can loop forever.</p>
+
+<h3>Demerits of recursion</h3>
+<ul>
+  <li>Repeated method calls carry overhead in both processor time and memory.</li>
+  <li>Every call creates a new copy of the method's variables; many active calls consume considerable stack space and can overflow it.</li>
+  <li>It is harder to debug and to trace.</li>
+  <li>Naive recursion can recompute the same subproblem many times (see Fibonacci).</li>
+</ul>
+
+<h2 id="dc">2.2 The divide-and-conquer approach</h2>
+<p>Many useful algorithms are recursive in structure: to solve a problem they call themselves on closely related subproblems. Divide and conquer is the pattern they follow, and it has three steps at every level of the recursion:</p>
+<ol>
+  <li><strong>Divide</strong> the problem into a number of subproblems.</li>
+  <li><strong>Conquer</strong> the subproblems by solving them recursively. If a subproblem is small enough, solve it directly instead.</li>
+  <li><strong>Combine</strong> the solutions to the subproblems into the solution for the original problem.</li>
+</ol>
+
+<h3>Merge sort as the textbook example</h3>
+<ol>
+  <li><strong>Divide:</strong> split the n-element sequence into two subsequences of n/2 elements each.</li>
+  <li><strong>Conquer:</strong> sort the two subsequences recursively with merge sort.</li>
+  <li><strong>Combine:</strong> merge the two sorted subsequences to produce the sorted answer.</li>
+</ol>
+<p>The recursion bottoms out when a sequence has length 1, because a sequence of one element is already sorted. Nothing is left to do at that level, so the calls return immediately and the merging begins.</p>
+
+<h3>Characteristics of a divide-and-conquer algorithm</h3>
+<ul>
+  <li>At least <strong>two recursive calls</strong> on smaller instances of the same problem. (A binary search tree lookup has two calls in its code but uses only one per level, so it is not divide and conquer.)</li>
+  <li>The subproblems are of the <strong>same type</strong> as the original and together cover it.</li>
+  <li>The subproblems are <strong>independent</strong>: they do not overlap. (If they overlap, dynamic programming is the better tool.)</li>
+  <li>There is an explicit <strong>combine</strong> step, which may cost nothing (quicksort) or Θ(n) (merge sort).</li>
+  <li>The running time is naturally described by the recurrence <span class="m">T(n) = aT(n/b) + D(n) + C(n)</span>.</li>
+</ul>
+
+<h2 id="backtracking">2.3 Backtracking</h2>
+<p>You need backtracking when three things are true:</p>
+<ol>
+  <li>You do not have enough information to know which choice to make.</li>
+  <li>Each decision leads to a new set of choices.</li>
+  <li>Some sequence of choices — possibly more than one — may solve the problem.</li>
+</ol>
+<p><strong>Backtracking</strong> is a methodical way of trying sequences of decisions until one works. It is a depth-first recursive search: make a choice, recur, and if the recursion returns failure, undo the choice and try the next one. When no choices remain, return failure.</p>
+<pre><code>Backtrack(state)
+1  if state is a solution then return state
+2  for each choice c available at this point do
+3      make choice c
+4      result ← Backtrack(new state)
+5      if result is a solution then return result
+6      undo choice c          // backtrack
+7  return failure</code></pre>
+<p>Example: colouring a map with four colours. Colour country n, recur to country n + 1; if the recursion fails, try the next colour; if all four fail, undo the colour of country n and return failure.</p>
+<p>Real-world picture: it is like playing chess with an undo button. You try a move, and if it does not lead to checkmate, you undo it and try another.</p>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp25-q1b">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q1(b)</span><span class="tag marks">6 marks</span></p>
+  <h3 class="qa-q">Compare recursive and iterative problem-solving techniques, highlighting their similarities and differences.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Similarities.</strong></p>
+      <ul>
+        <li>Both repeat a set of operations, so both are forms of repetition.</li>
+        <li>Both rest on a control statement: a loop for iteration, a selection (if) for recursion.</li>
+        <li>Both need a termination test: the loop condition for iteration, the base case for recursion.</li>
+        <li>Both move gradually towards the end: the counter changes, or the problem shrinks.</li>
+        <li>Both can run forever if the termination test is wrong.</li>
+        <li>Both can solve the same problems, and any recursive solution can be rewritten iteratively.</li>
+      </ul>
+      <p><strong>Differences.</strong></p>
+      <table>
+        <thead><tr><th>Iteration</th><th>Recursion</th></tr></thead>
+        <tbody>
+          <tr><td>Uses for / while / do-while</td><td>Uses if / if-else / switch</td></tr>
+          <tr><td>Repetition is explicit</td><td>Repetition is through repeated calls</td></tr>
+          <tr><td>Stops when the condition fails</td><td>Stops when the base case is reached</td></tr>
+          <tr><td>One stack frame, O(1) extra memory</td><td>One frame per call, O(depth) memory</td></tr>
+          <tr><td>No call overhead, so faster</td><td>Call overhead in time and memory</td></tr>
+          <tr><td>Code is longer for self-similar problems</td><td>Code is short and mirrors the definition</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Verdict.</strong> Use iteration for simple repetition where speed and memory matter. Use recursion where the problem is naturally self-similar (trees, divide and conquer, backtracking) or where the recursive form is much clearer.</p>
+      <p class="markline">Six marks: three similarities and three differences is a safe structure. A table plus one line of verdict reads well.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q1c">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q1(c)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">Describe the divide-and-conquer strategy and illustrate how merge sort applies this technique.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>The strategy.</strong> Divide and conquer solves a problem in three steps at every level of recursion:</p>
+      <ol>
+        <li><strong>Divide</strong> the problem into two or more subproblems of the same type but smaller size.</li>
+        <li><strong>Conquer</strong> each subproblem recursively; if it is small enough, solve it directly.</li>
+        <li><strong>Combine</strong> the subproblem answers into the answer for the original problem.</li>
+      </ol>
+      <p><strong>How merge sort applies it</strong> to the array A[p…r]:</p>
+      <ul>
+        <li><strong>Divide:</strong> compute the middle index q = ⌊(p + r)/2⌋. This is Θ(1).</li>
+        <li><strong>Conquer:</strong> recursively merge-sort A[p…q] and A[q+1…r]. That is two subproblems of size n/2, giving the term 2T(n/2).</li>
+        <li><strong>Combine:</strong> merge the two sorted halves into one sorted array in Θ(n) time using two pointers.</li>
+        <li><strong>Base case:</strong> when p ≥ r the subarray has 0 or 1 element, which is already sorted.</li>
+      </ul>
+      <p><strong>Resulting recurrence:</strong> T(n) = 2T(n/2) + Θ(n) for n &gt; 1, with T(1) = Θ(1), which solves to <strong>Θ(n log n)</strong>.</p>
+      <p><strong>Worked illustration</strong> on A = [5, 2, 4, 7, 1, 3, 2, 6]:</p>
+<pre><code>Divide:  [5 2 4 7] [1 3 2 6]
+         [5 2] [4 7]   [1 3] [2 6]
+         [5] [2] [4] [7] [1] [3] [2] [6]
+Conquer: [2 5] [4 7]   [1 3] [2 6]
+         [2 4 5 7]     [1 2 3 6]
+Combine: [1 2 2 3 4 5 6 7]</code></pre>
+      <p class="markline">Five marks: the three steps (2), the mapping onto merge sort (2), the recurrence or the trace (1).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q1d">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q1(d)</span><span class="tag marks">1 mark</span></p>
+  <h3 class="qa-q">Describe simple recursive algorithms and provide one real-world programming example where simple recursion is appropriate.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>A simple recursive algorithm solves its base case directly, recurs on a strictly simpler subproblem, and does a little work to convert that answer into the answer for the whole. It makes only <em>one</em> recursive call, unlike divide and conquer.</p>
+      <p><strong>Real-world example:</strong> computing the size of a folder on disk. The size of a folder is the sum of the sizes of its files plus the size of each subfolder, and a folder with no subfolders is the base case. Another: walking a file-system tree, or reversing a linked list.</p>
+      <p class="markline">One mark. Name the pattern and give one concrete example. "Factorial" is acceptable but a tree or folder walk impresses more.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp21-q4b">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q4(b)</span><span class="tag marks">6 marks</span></p>
+  <h3 class="qa-q">What are the characteristic features of divide-and-conquer algorithms?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ol>
+        <li><strong>Three phases at every level:</strong> divide, conquer, combine.</li>
+        <li><strong>Two or more recursive calls</strong> on strictly smaller instances of the same problem. An algorithm with only one recursive call is simple recursion, not divide and conquer.</li>
+        <li><strong>Independent subproblems.</strong> The subproblems do not overlap, which is what separates it from dynamic programming, where subproblems do overlap and answers are cached.</li>
+        <li><strong>Subproblems of the same type</strong> as the original, usually each of size n/b.</li>
+        <li><strong>An explicit combine step</strong>, costing C(n): Θ(n) for merge sort, nothing for quicksort.</li>
+        <li><strong>A natural recurrence</strong> T(n) = aT(n/b) + D(n) + C(n), with a base case T(1) = Θ(1).</li>
+        <li><strong>Good scaling:</strong> the work is spread over a recursion tree, which usually gives Θ(n log n) rather than Θ(n²).</li>
+      </ol>
+      <p class="markline">Six marks, so six distinct features. "Two or more recursive calls" and "independent subproblems" are the two the manual stresses most.</p>
+    </div>
+  </details>
+</article>
+
+</div>
+
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="chapter-01.html"><span class="pager-dir">← Previous</span><span class="pager-title">1 · Meaning &amp; types of algorithms</span></a><a class="pager-link next" href="chapter-03.html"><span class="pager-dir">Next →</span><span class="pager-title">3 · Bubble, selection, insertion</span></a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Built from the University of Ibadan DLC course manual for CSC 236, plus the 2020/21, 2023/24 and 2024/25 past papers. Written for revision, not as a substitute for the manual.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

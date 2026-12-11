@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. Recurrences III — the Master Theorem · CSC 236 Exam Companion</title>
+<meta name="description" content="CSC 236 Algorithm Design and Analysis (University of Ibadan): every chapter explained simply, with all past-paper questions mapped and answered.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c63'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'%3E236%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="navbtn" id="navbtn" aria-label="Open chapter menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CSC 236</span>
+    <span class="brand-sub">Algorithm Design &amp; Analysis</span>
+  </a>
+  <span class="topbar-note">Exam companion</span>
+</header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"><p class="nav-title">Start</p>
+<ul class="nav-list">
+  <li><a href="index.html">Study plan &amp; map</a></li>
+  <li><a href="cheatsheet.html">Cheat sheet</a></li>
+  <li><a href="past-papers.html">Past-paper index</a></li>
+</ul>
+<p class="nav-title">Chapters</p>
+<ul class="nav-list">
+  <li><a href="chapter-01.html">1 · Meaning &amp; types of algorithms</a></li>
+  <li><a href="chapter-02.html">2 · Recursion, D&amp;C, backtracking</a></li>
+  <li><a href="chapter-03.html">3 · Bubble, selection, insertion</a></li>
+  <li><a href="chapter-04.html">4 · Quicksort &amp; merge sort</a></li>
+  <li><a href="chapter-05.html">5 · Linear &amp; binary search</a></li>
+  <li><a href="chapter-06.html">6 · Running time &amp; worst case</a></li>
+  <li><a href="chapter-07.html">7 · Big-O &amp; counting steps</a></li>
+  <li><a href="chapter-08.html">8 · Insertion sort run time</a></li>
+  <li><a href="chapter-09.html">9 · Merge &amp; quicksort analysis</a></li>
+  <li><a href="chapter-10.html">10 · Θ, O, Ω, o, ω</a></li>
+  <li><a href="chapter-11.html">11 · Substitution method</a></li>
+  <li><a href="chapter-12.html">12 · Recursion-tree method</a></li>
+  <li><a href="chapter-13.html" class="active" aria-current="page">13 · Master theorem</a></li>
+</ul>
+</aside>
+  <main class="content" id="main"><p class="kicker">Chapter 13 · Study Session 13</p>
+<h1>Recurrences III — the Master Theorem</h1>
+<p class="lead">Three cases, one comparison: is f(n) smaller than, equal to, or larger than n<sup>log<sub>b</sub>a</sup>? This is the highest-value page in the course — 20 of the 2023/24 paper's marks come from it.</p>
+
+<div class="chips">
+  <span class="tag chapter">The three cases</span>
+  <span class="tag chapter">Regularity condition</span>
+  <span class="tag chapter">The gap</span>
+  <span class="tag chapter">Quicksort limit</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>State the theorem and explain the terms; give the conditions for using it; solve four recurrences (16 marks); explain what makes it useless for quicksort. Note the paper's trap: T(n) = 2T(n/2) + n log n looks like case 3 but is in the gap. That one is answered below.</p>
+</div>
+
+<h2 id="method">13.1 The master method</h2>
+<p>The master method is a "cookbook" for recurrences of the form</p>
+<p class="m block">T(n) = a·T(n/b) + f(n)</p>
+<p>where a ≥ 1 and b &gt; 1 are constants and f(n) is an asymptotically positive function. It describes an algorithm that divides a problem of size n into <strong>a</strong> subproblems, each of size <strong>n/b</strong>, solves them recursively, and spends <strong>f(n) = D(n) + C(n)</strong> dividing and combining.</p>
+<p>Example: merge sort has a = 2, b = 2, f(n) = Θ(n).</p>
+<p>Strictly, n/b may not be an integer, so the recurrence should use ⌊n/b⌋ or ⌈n/b⌉. This does not change the asymptotic answer, so the floors and ceilings are omitted.</p>
+
+<h2 id="theorem">13.2 The Master Theorem</h2>
+<div class="box">
+  <p>Let a ≥ 1 and b &gt; 1 be constants, let f(n) be a function, and let T(n) be defined on the non-negative integers by T(n) = aT(n/b) + f(n), where n/b means either ⌊n/b⌋ or ⌈n/b⌉. Then T(n) is bounded asymptotically as follows:</p>
+  <ol>
+    <li>If <span class="m">f(n) = O(n<sup>log<sub>b</sub>a − ε</sup>)</span> for some constant ε &gt; 0, then <span class="m">T(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</span>.</li>
+    <li>If <span class="m">f(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</span>, then <span class="m">T(n) = Θ(n<sup>log<sub>b</sub>a</sup> log n)</span>.</li>
+    <li>If <span class="m">f(n) = Ω(n<sup>log<sub>b</sub>a + ε</sup>)</span> for some constant ε &gt; 0, <strong>and</strong> if <span class="m">a·f(n/b) ≤ c·f(n)</span> for some constant c &lt; 1 and all sufficiently large n, then <span class="m">T(n) = Θ(f(n))</span>.</li>
+  </ol>
+</div>
+
+<h3>What it means</h3>
+<p>In all three cases compare f(n) with <span class="m">n<sup>log<sub>b</sub>a</sup></span>. <strong>The larger function determines the answer.</strong></p>
+<table>
+  <thead><tr><th>Case</th><th>Which is larger</th><th>Intuition</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>n<sup>log<sub>b</sub>a</sup> is polynomially larger</td><td>The leaves of the recursion tree dominate</td><td>Θ(n<sup>log<sub>b</sub>a</sup>)</td></tr>
+    <tr><td>2</td><td>They are the same size</td><td>Every level costs the same</td><td>Θ(n<sup>log<sub>b</sub>a</sup> log n)</td></tr>
+    <tr><td>3</td><td>f(n) is polynomially larger</td><td>The root dominates</td><td>Θ(f(n))</td></tr>
+  </tbody>
+</table>
+
+<h3>The technicalities</h3>
+<ul>
+  <li>In case 1, f(n) must be <em>polynomially</em> smaller: smaller by a factor of n<sup>ε</sup> for some ε &gt; 0, not merely smaller by a log factor.</li>
+  <li>In case 3, f(n) must be <em>polynomially</em> larger <strong>and</strong> must satisfy the <strong>regularity condition</strong> <span class="m">a·f(n/b) ≤ c·f(n)</span> with c &lt; 1. Most polynomially bounded functions satisfy it.</li>
+  <li><strong>The gaps.</strong> Between cases 1 and 2: f(n) smaller than n<sup>log<sub>b</sub>a</sup> but not polynomially so. Between cases 2 and 3: f(n) larger but not polynomially so. If f(n) falls in a gap, or the regularity condition fails, the theorem <strong>cannot be used</strong>.</li>
+</ul>
+
+<h2 id="using">Using the master method — six worked recurrences</h2>
+<table>
+  <thead><tr><th>Recurrence</th><th>a, b, f(n)</th><th>n<sup>log<sub>b</sub>a</sup></th><th>Comparison</th><th>Case</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td>T(n) = 9T(n/3) + n</td><td>9, 3, n</td><td>n²</td><td>f = O(n<sup>2−1</sup>), ε = 1</td><td>1</td><td>Θ(n²)</td></tr>
+    <tr><td>T(n) = T(2n/3) + 1</td><td>1, 3/2, 1</td><td>n⁰ = 1</td><td>f = Θ(1)</td><td>2</td><td>Θ(log n)</td></tr>
+    <tr><td>T(n) = 3T(n/4) + n log n</td><td>3, 4, n log n</td><td>n<sup>0.793</sup></td><td>f = Ω(n<sup>0.793+0.2</sup>), regularity holds with c = 3/4</td><td>3</td><td>Θ(n log n)</td></tr>
+    <tr><td>T(n) = 16T(n/2) + n</td><td>16, 2, n</td><td>n⁴</td><td>f = O(n<sup>4−1</sup>)</td><td>1</td><td>Θ(n⁴)</td></tr>
+    <tr><td>T(n) = 2T(n/2) + n</td><td>2, 2, n</td><td>n</td><td>f = Θ(n)</td><td>2</td><td>Θ(n log n)</td></tr>
+    <tr><td>T(n) = 2T(n/2) + n log n</td><td>2, 2, n log n</td><td>n</td><td>larger, but only by log n</td><td><strong>none</strong></td><td>Θ(n log² n) by the recursion tree</td></tr>
+  </tbody>
+</table>
+
+<h3>Full working for the hardest one</h3>
+<p><strong>T(n) = 2T(n/2) + n log n.</strong> Here a = 2, b = 2, f(n) = n log n and n<sup>log₂2</sup> = n.</p>
+<p>It looks like case 3, because n log n is bigger than n. But the ratio</p>
+<p class="m block">f(n)/n<sup>log<sub>b</sub>a</sup> = (n log n)/n = log n</p>
+<p>is asymptotically smaller than n<sup>ε</sup> for every ε &gt; 0. So f(n) is <em>not polynomially</em> larger, and the recurrence sits in the gap between case 2 and case 3. The Master Theorem does not apply. The recursion tree in Chapter 12 gives Θ(n log² n).</p>
+
+<h2 id="quicksort">Why the Master Theorem cannot analyse quicksort</h2>
+<p>Quicksort's recurrence is not T(n) = aT(n/b) + f(n) for fixed constants a and b:</p>
+<p class="m block">T(n) = T(k) + T(n − 1 − k) + Θ(n)</p>
+<p>where k, the number of elements smaller than the pivot, depends on the data. The two subproblem sizes are not n/b for a fixed b, so the theorem's form is not met. The usual workaround is to analyse quicksort by the <strong>best case</strong> (k = (n−1)/2, giving 2T(n/2) + Θ(n), a case the theorem does handle) or by the <strong>worst case</strong> (k = 0 always, giving T(n) = T(n−1) + Θ(n) = Θ(n²), which is not a divide-by-b recurrence at all).</p>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp21-q1aivii">
+  <p class="qa-meta"><span class="tag paper">2020/21 · Q1(a)(iv)(ii)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">Given T(n) = 3T(n/4) + n log n (log to base 2), use the Master Theorem to confirm your solution for T(n).</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p><strong>Step 1 — read off the parameters.</strong> a = 3, b = 4, f(n) = n log n.</p>
+      <p><strong>Step 2 — compute the watershed function.</strong></p>
+      <p class="m block">n<sup>log<sub>b</sub>a</sup> = n<sup>log₄3</sup> = n<sup>0.793</sup></p>
+      <p><strong>Step 3 — compare f(n) with it.</strong> f(n) = n log n grows faster than n<sup>0.793</sup>, and by a polynomial factor: take ε = 0.2, then n<sup>0.793 + 0.2</sup> = n<sup>0.993</sup>, and n log n = Ω(n<sup>0.993</sup>). So case 3 is a candidate.</p>
+      <p><strong>Step 4 — check the regularity condition.</strong> With a = 3 and b = 4:</p>
+      <p class="m block">a·f(n/b) = 3·(n/4)log(n/4) ≤ (3/4)·n log n = c·f(n)   with c = 3/4 &lt; 1 ✓</p>
+      <p><strong>Step 5 — conclude.</strong> Case 3 applies, so</p>
+      <p class="m block">T(n) = Θ(f(n)) = Θ(n log n)</p>
+      <p>This matches the substitution-method answer in Chapter 11.</p>
+      <p class="markline">Two marks: identifying the case with the comparison, and the final answer. Show the ε and the regularity check; they are what separate a full-mark answer from a guess.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q3a">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q3(a)</span><span class="tag marks">4 marks</span></p>
+  <h3 class="qa-q">State the conditions for using the Master Theorem for solving recurrences.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ol>
+        <li><strong>The recurrence must have the master form</strong> <span class="m">T(n) = aT(n/b) + f(n)</span>: the same a and b at every level, a equal subproblems each of size n/b, with a ≥ 1 and b &gt; 1 constants.</li>
+        <li><strong>f(n) must be asymptotically positive</strong> (positive for all sufficiently large n).</li>
+        <li><strong>f(n) must be polynomially comparable with n<sup>log<sub>b</sub>a</sup>.</strong> It must be smaller by a factor n<sup>ε</sup> (case 1), the same size (case 2), or larger by a factor n<sup>ε</sup> (case 3), for some ε &gt; 0. If f(n) is only smaller or larger by a logarithmic factor, the theorem does not apply.</li>
+        <li><strong>In case 3, the regularity condition must hold:</strong> <span class="m">a·f(n/b) ≤ c·f(n)</span> for some constant c &lt; 1 and all sufficiently large n.</li>
+        <li><strong>The subproblem sizes must shrink by a constant factor</strong> (b &gt; 1). A recurrence such as T(n) = T(n − 1) + n has no b and cannot be handled.</li>
+      </ol>
+      <p class="markline">Four marks: the form (1), a and b constant (1), polynomial comparison (1), regularity / gap warning (1).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp24-q3b">
+  <p class="qa-meta"><span class="tag paper">2023/24 · Q3(b)</span><span class="tag marks">16 marks</span></p>
+  <h3 class="qa-q">Use the Master Theorem to solve the following recurrence equations where possible: (i) T(n) = 16T(n/2) + n (ii) T(n) = T(2n/3) + 1 (iii) T(n) = 3T(n/4) + n log n (iv) T(n) = 2T(n/2) + n log n. [The paper labels the last two both "(iv)"; they are solved in order.]</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <h4>(i) T(n) = 16T(n/2) + n</h4>
+      <p>a = 16, b = 2, f(n) = n.</p>
+      <p class="m block">n<sup>log₂16</sup> = n⁴</p>
+      <p>f(n) = n = O(n<sup>4−ε</sup>) with ε = 3 &gt; 0, so <strong>case 1</strong> applies:</p>
+      <p class="m block">T(n) = Θ(n⁴)</p>
+
+      <h4>(ii) T(n) = T(2n/3) + 1</h4>
+      <p>Write it as a = 1, b = 3/2, f(n) = 1.</p>
+      <p class="m block">n<sup>log<sub>3/2</sub>1</sup> = n⁰ = 1</p>
+      <p>f(n) = 1 = Θ(1), the same size, so <strong>case 2</strong> applies:</p>
+      <p class="m block">T(n) = Θ(n⁰ log n) = Θ(log n)</p>
+      <p class="markline">This is the recurrence for the Euclidean-style shrinking search, and for the worst path of an unbalanced recursion.</p>
+
+      <h4>(iii) T(n) = 3T(n/4) + n log n</h4>
+      <p>a = 3, b = 4, f(n) = n log n.</p>
+      <p class="m block">n<sup>log₄3</sup> = n<sup>0.793</sup></p>
+      <p>f(n) = n log n = Ω(n<sup>0.793+ε</sup>) with ε ≈ 0.2. Regularity:</p>
+      <p class="m block">3·(n/4)log(n/4) ≤ (3/4)·n log n = c·f(n),  c = 3/4 &lt; 1 ✓</p>
+      <p><strong>Case 3</strong> applies:</p>
+      <p class="m block">T(n) = Θ(f(n)) = Θ(n log n)</p>
+
+      <h4>(iv) T(n) = 2T(n/2) + n log n</h4>
+      <p>a = 2, b = 2, f(n) = n log n.</p>
+      <p class="m block">n<sup>log₂2</sup> = n</p>
+      <p>f(n) = n log n is larger than n, but only by a factor of log n. For any ε &gt; 0,</p>
+      <p class="m block">f(n)/n = log n,  and  log n = o(n<sup>ε</sup>)</p>
+      <p>so f(n) is <strong>not polynomially larger</strong>. The recurrence falls in the gap between case 2 and case 3, and <strong>the Master Theorem cannot solve it</strong>.</p>
+      <p>Solve it another way — the recursion tree (Chapter 12), where level i costs n(log n − i):</p>
+      <p class="m block">T(n) = n·(log n + (log n − 1) + … + 0) = n·(log n)(log n + 1)/2 = Θ(n log² n)</p>
+      <p class="markline">Sixteen marks, four marks each: the n<sup>log<sub>b</sub>a</sup> value, the comparison, the case number, and the answer. For (iv), the four marks are for showing <em>why</em> it fails, plus the alternative solution.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q4c">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q4(c)</span><span class="tag marks">1 mark</span></p>
+  <h3 class="qa-q">What is the use of the Master Theorem in algorithm analysis?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>It gives the asymptotic time complexity of a divide-and-conquer algorithm directly from its recurrence T(n) = aT(n/b) + f(n). The answer comes in a few steps by hand, with no guess and no tree.</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q4d">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q4(d)</span><span class="tag marks">5 marks</span></p>
+  <h3 class="qa-q">State the Master Theorem equation and explain the terms in the equation.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p class="m block">T(n) = a·T(n/b) + f(n),   a ≥ 1,  b &gt; 1</p>
+      <table>
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>T(n)</td><td>Running time of the algorithm on a problem of size n</td></tr>
+          <tr><td>a</td><td>Number of subproblems the problem is divided into</td></tr>
+          <tr><td>b</td><td>The factor by which each subproblem is smaller; each has size n/b</td></tr>
+          <tr><td>T(n/b)</td><td>Time to solve one subproblem of size n/b recursively</td></tr>
+          <tr><td>f(n)</td><td>Cost of dividing the problem and combining the subproblem answers, i.e. D(n) + C(n); asymptotically positive</td></tr>
+          <tr><td>n<sup>log<sub>b</sub>a</sup></td><td>The watershed function: the total work if the cost were all in the leaves</td></tr>
+        </tbody>
+      </table>
+      <p>The theorem then compares f(n) with n<sup>log<sub>b</sub>a</sup>: case 1 gives Θ(n<sup>log<sub>b</sub>a</sup>), case 2 gives Θ(n<sup>log<sub>b</sub>a</sup> log n), case 3 gives Θ(f(n)).</p>
+      <p class="markline">Five marks: the equation (1), then a, b, T(n/b) and f(n) explained (4).</p>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q4e">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q4(e)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">What are the conditions surrounding the use of the Master Theorem?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <ul>
+        <li>The recurrence must be T(n) = aT(n/b) + f(n), with a ≥ 1 and b &gt; 1 constants and f(n) asymptotically positive.</li>
+        <li>f(n) must be polynomially smaller than, equal to, or polynomially larger than n<sup>log<sub>b</sub>a</sup> — not merely smaller or larger by a logarithmic factor.</li>
+        <li>In case 3, the regularity condition a·f(n/b) ≤ c·f(n) must hold for some c &lt; 1.</li>
+        <li>If f(n) falls in either gap, the theorem cannot be applied and another method (recursion tree or substitution) must be used.</li>
+      </ul>
+    </div>
+  </details>
+</article>
+
+<article class="qa" id="pp25-q4f">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q4(f)</span><span class="tag marks">2 marks</span></p>
+  <h3 class="qa-q">What condition will render the Master Theorem useless during the analysis of Quicksort?</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Quicksort's partition sizes depend on the value of the pivot, so the recurrence is</p>
+      <p class="m block">T(n) = T(k) + T(n − 1 − k) + Θ(n)</p>
+      <p>where k varies with the data. The two subproblems are <strong>not of size n/b for fixed constants a and b</strong>, so the recurrence does not have the master form and the theorem cannot be applied. In the worst case the recurrence is T(n) = T(n − 1) + Θ(n), which has no division factor at all.</p>
+      <p>That is why quicksort is analysed by taking the best case as 2T(n/2) + Θ(n) (Master Theorem case 2, giving Θ(n log n)), the worst case by direct expansion (Θ(n²)), and the average case by the recursion tree.</p>
+    </div>
+  </details>
+</article>
+
+</div>
+
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="chapter-12.html"><span class="pager-dir">← Previous</span><span class="pager-title">12 · Recursion-tree method</span></a><span></span></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Built from the University of Ibadan DLC course manual for CSC 236, plus the 2020/21, 2023/24 and 2024/25 past papers. Written for revision, not as a substitute for the manual.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

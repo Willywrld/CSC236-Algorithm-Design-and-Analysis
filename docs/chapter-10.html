@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. Growth of Functions — the Five Notations · CSC 236 Exam Companion</title>
+<meta name="description" content="CSC 236 Algorithm Design and Analysis (University of Ibadan): every chapter explained simply, with all past-paper questions mapped and answered.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f5c63'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' fill='%23ffffff' text-anchor='middle'%3E236%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <button class="navbtn" id="navbtn" aria-label="Open chapter menu" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">CSC 236</span>
+    <span class="brand-sub">Algorithm Design &amp; Analysis</span>
+  </a>
+  <span class="topbar-note">Exam companion</span>
+</header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar"><p class="nav-title">Start</p>
+<ul class="nav-list">
+  <li><a href="index.html">Study plan &amp; map</a></li>
+  <li><a href="cheatsheet.html">Cheat sheet</a></li>
+  <li><a href="past-papers.html">Past-paper index</a></li>
+</ul>
+<p class="nav-title">Chapters</p>
+<ul class="nav-list">
+  <li><a href="chapter-01.html">1 · Meaning &amp; types of algorithms</a></li>
+  <li><a href="chapter-02.html">2 · Recursion, D&amp;C, backtracking</a></li>
+  <li><a href="chapter-03.html">3 · Bubble, selection, insertion</a></li>
+  <li><a href="chapter-04.html">4 · Quicksort &amp; merge sort</a></li>
+  <li><a href="chapter-05.html">5 · Linear &amp; binary search</a></li>
+  <li><a href="chapter-06.html">6 · Running time &amp; worst case</a></li>
+  <li><a href="chapter-07.html">7 · Big-O &amp; counting steps</a></li>
+  <li><a href="chapter-08.html">8 · Insertion sort run time</a></li>
+  <li><a href="chapter-09.html">9 · Merge &amp; quicksort analysis</a></li>
+  <li><a href="chapter-10.html" class="active" aria-current="page">10 · Θ, O, Ω, o, ω</a></li>
+  <li><a href="chapter-11.html">11 · Substitution method</a></li>
+  <li><a href="chapter-12.html">12 · Recursion-tree method</a></li>
+  <li><a href="chapter-13.html">13 · Master theorem</a></li>
+</ul>
+</aside>
+  <main class="content" id="main"><p class="kicker">Chapter 10 · Study Session 10</p>
+<h1>Growth of Functions — the Five Notations</h1>
+<p class="lead">Θ, O, Ω, o and ω. Two are tight or loose upper bounds, two are lower bounds, and one is both at once. The 2024/25 paper gives 15 marks for drawing and explaining all five.</p>
+
+<div class="chips">
+  <span class="tag chapter">Θ — tight</span>
+  <span class="tag chapter">O — upper</span>
+  <span class="tag chapter">Ω — lower</span>
+  <span class="tag chapter">o and ω — not tight</span>
+</div>
+
+<div class="box exam">
+  <div class="box-title">What the examiner asks here</div>
+  <p>"With illustrative diagrams and sample equations, briefly explain θ-notation, big O, Ω, small o and small ω" — 3 marks each. Each answer needs: the formal definition, a diagram, an example, and one sentence on what it is used for. All five are below.</p>
+</div>
+
+<h2 id="theta">10.1 θ-notation — the tight bound</h2>
+<p>For a function g(n), θ(g(n)) is the <em>set</em> of functions that can be sandwiched between two constant multiples of g(n) for large n:</p>
+<p class="m block">θ(g(n)) = { f(n) : there exist positive constants c₁, c₂ and n₀ such that<br>
+0 ≤ c₁g(n) ≤ f(n) ≤ c₂g(n) for all n ≥ n₀ }</p>
+<p>So f(n) = θ(g(n)) means f(n) belongs to that set: for all n ≥ n₀, f(n) equals g(n) to within a constant factor. We say <strong>g(n) is an asymptotically tight bound for f(n)</strong>.</p>
+<p>Informally: throw away the lower-order terms and the coefficient of the leading term. Thus 3n² + 10n + 10 = θ(n²).</p>
+
+<figure class="fig">
+<svg viewBox="0 0 380 230" role="img" aria-label="Theta notation: f of n lies between c1 g and c2 g after n0">
+  <line x1="40" y1="195" x2="360" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <line x1="40" y1="15" x2="40" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <text x="352" y="214" font-size="13" fill="#43535f">n</text>
+  <text x="18" y="22" font-size="13" fill="#43535f">T</text>
+  <path d="M40,190 C150,175 250,110 355,40" stroke="#0d7f88" stroke-width="2.5" fill="none"/>
+  <path d="M40,190 C150,182 250,128 355,62" stroke="#a8442b" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+  <path d="M40,190 C150,168 250,92 355,20" stroke="#a8442b" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+  <line x1="150" y1="20" x2="150" y2="195" stroke="#8b98a3" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="143" y="212" font-size="12" fill="#6b7c88">n₀</text>
+  <text x="300" y="58" font-size="12" fill="#a8442b">c₂g(n)</text>
+  <text x="300" y="118" font-size="12" fill="#0d7f88">f(n)</text>
+  <text x="300" y="160" font-size="12" fill="#a8442b">c₁g(n)</text>
+</svg>
+<figcaption>θ: f(n) is squeezed between c₁g(n) and c₂g(n) from n₀ onwards.</figcaption>
+</figure>
+
+<p><strong>Example.</strong> Show that ½n² − 3n = θ(n²). For c₁ = 1/4, c₂ = 1/2 and n₀ = 12: ¼n² ≤ ½n² − 3n ≤ ½n² for all n ≥ 12.</p>
+
+<h2 id="bigo">10.1.1 Big O — the asymptotic upper bound</h2>
+<p>O(g(n)) = { f(n) : there exist positive constants c and n₀ such that<br>
+0 ≤ f(n) ≤ c·g(n) for all n ≥ n₀ }</p>
+<p>O gives an upper bound to within a constant factor. It says "f grows no faster than g".</p>
+<p>θ is stronger than O: if f(n) = θ(g(n)) then f(n) = O(g(n)), so θ(g(n)) ⊆ O(g(n)).</p>
+
+<figure class="fig">
+<svg viewBox="0 0 380 230" role="img" aria-label="Big O notation: f of n stays below c g of n after n0">
+  <line x1="40" y1="195" x2="360" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <line x1="40" y1="15" x2="40" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <text x="352" y="214" font-size="13" fill="#43535f">n</text>
+  <text x="18" y="22" font-size="13" fill="#43535f">T</text>
+  <path d="M40,190 C140,184 250,150 355,95" stroke="#0d7f88" stroke-width="2.5" fill="none"/>
+  <path d="M40,190 C140,170 250,110 355,30" stroke="#a8442b" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+  <line x1="150" y1="15" x2="150" y2="195" stroke="#8b98a3" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="143" y="212" font-size="12" fill="#6b7c88">n₀</text>
+  <text x="296" y="44" font-size="12" fill="#a8442b">cg(n)</text>
+  <text x="300" y="110" font-size="12" fill="#0d7f88">f(n)</text>
+</svg>
+<figcaption>O: from n₀ onwards, f(n) never rises above c·g(n).</figcaption>
+</figure>
+
+<p><strong>Examples.</strong> 3n² + 10n + 10 = O(n²). Also n = O(n²) and n = O(n log n), because a bound need not be tight. O is the notation used for the <strong>worst-case</strong> running time of an algorithm.</p>
+
+<h2 id="omega">10.1.2 Ω-notation — the asymptotic lower bound</h2>
+<p>Ω(g(n)) = { f(n) : there exist positive constants c and n₀ such that<br>
+0 ≤ c·g(n) ≤ f(n) for all n ≥ n₀ }</p>
+<p>Ω says "f grows at least as fast as g", to within a constant factor. It is the mirror image of O, and it gives the <strong>best-case</strong> (lower-bound) analysis of an algorithm.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 380 230" role="img" aria-label="Omega notation: f of n stays above c g of n after n0">
+  <line x1="40" y1="195" x2="360" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <line x1="40" y1="15" x2="40" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <text x="352" y="214" font-size="13" fill="#43535f">n</text>
+  <text x="18" y="22" font-size="13" fill="#43535f">T</text>
+  <path d="M40,190 C140,186 250,120 355,30" stroke="#0d7f88" stroke-width="2.5" fill="none"/>
+  <path d="M40,190 C140,176 250,158 355,120" stroke="#a8442b" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+  <line x1="150" y1="15" x2="150" y2="195" stroke="#8b98a3" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="143" y="212" font-size="12" fill="#6b7c88">n₀</text>
+  <text x="300" y="26" font-size="12" fill="#0d7f88">f(n)</text>
+  <text x="292" y="112" font-size="12" fill="#a8442b">cg(n)</text>
+</svg>
+<figcaption>Ω: from n₀ onwards, f(n) never falls below c·g(n).</figcaption>
+</figure>
+
+<p><strong>Examples.</strong> n²/2 − 3n = Ω(n²). Comparison sorting is Ω(n log n); linear search is Ω(1) in the best case and Ω(n) in the worst.</p>
+
+<h2 id="smallo">10.1.3 Small o — an upper bound that is not tight</h2>
+<p>Big O may or may not be tight: 2n² = O(n²) is tight, but 2n = O(n²) is not. The small o denotes the non-tight upper bound:</p>
+<p class="m block">o(g(n)) = { f(n) : for <em>any</em> positive constant c &gt; 0, there exists n₀ &gt; 0<br>
+such that 0 ≤ f(n) &lt; c·g(n) for all n ≥ n₀ }</p>
+<p>The difference from O is one word: in f(n) = O(g(n)) the inequality holds for <em>some</em> constant c; in f(n) = o(g(n)) it holds for <em>all</em> constants c, however small. So f(n) becomes insignificant compared with g(n) as n → ∞:</p>
+<p class="m block">f(n) = o(g(n))  ⟺  lim<sub>n→∞</sub> f(n)/g(n) = 0</p>
+<p><strong>Examples.</strong> 2n = o(n²) because 2n/n² → 0. But 2n² ≠ o(n²) because the ratio is 2, not 0. Every o is also O, but not the other way round.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 380 230" role="img" aria-label="Small o: f of n falls further and further below any c g of n">
+  <line x1="40" y1="195" x2="360" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <line x1="40" y1="15" x2="40" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <text x="352" y="214" font-size="13" fill="#43535f">n</text>
+  <text x="18" y="22" font-size="13" fill="#43535f">T</text>
+  <path d="M40,190 C150,182 260,176 355,168" stroke="#0d7f88" stroke-width="2.5" fill="none"/>
+  <path d="M40,190 C140,160 250,90 355,25" stroke="#a8442b" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+  <path d="M40,190 C140,150 250,70 355,12" stroke="#a8442b" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+  <line x1="150" y1="15" x2="150" y2="195" stroke="#8b98a3" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="143" y="212" font-size="12" fill="#6b7c88">n₀</text>
+  <text x="296" y="44" font-size="12" fill="#a8442b">cg(n)</text>
+  <text x="292" y="176" font-size="12" fill="#0d7f88">f(n)</text>
+</svg>
+<figcaption>o: f(n) stays below even a very small multiple of g(n), and the gap keeps widening.</figcaption>
+</figure>
+
+<h2 id="smallomega">10.2 Small ω — a lower bound that is not tight</h2>
+<p>ω is the lower-bound counterpart of o:</p>
+<p class="m block">ω(g(n)) = { f(n) : for any positive constant c &gt; 0, there exists n₀ &gt; 0<br>
+such that 0 ≤ c·g(n) &lt; f(n) for all n ≥ n₀ }</p>
+<p>Equivalently, f(n) ∈ ω(g(n)) if and only if g(n) ∈ o(f(n)), and</p>
+<p class="m block">f(n) = ω(g(n))  ⟺  lim<sub>n→∞</sub> f(n)/g(n) = ∞</p>
+<p>So f becomes arbitrarily large relative to g as n grows.</p>
+<p><strong>Examples.</strong> n²/2 = ω(n) because (n²/2)/n → ∞. But n²/2 ≠ ω(n²) because the ratio is ½, a constant. Every ω is also Ω, but not the other way round.</p>
+
+<figure class="fig">
+<svg viewBox="0 0 380 230" role="img" aria-label="Small omega: f of n rises above any multiple of g of n">
+  <line x1="40" y1="195" x2="360" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <line x1="40" y1="15" x2="40" y2="195" stroke="#43535f" stroke-width="1.5"/>
+  <text x="352" y="214" font-size="13" fill="#43535f">n</text>
+  <text x="18" y="22" font-size="13" fill="#43535f">T</text>
+  <path d="M40,190 C150,178 260,110 355,20" stroke="#0d7f88" stroke-width="2.5" fill="none"/>
+  <path d="M40,190 C150,186 260,172 355,150" stroke="#a8442b" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+  <line x1="150" y1="15" x2="150" y2="195" stroke="#8b98a3" stroke-width="1" stroke-dasharray="3 4"/>
+  <text x="143" y="212" font-size="12" fill="#6b7c88">n₀</text>
+  <text x="300" y="20" font-size="12" fill="#0d7f88">f(n)</text>
+  <text x="288" y="142" font-size="12" fill="#a8442b">cg(n)</text>
+</svg>
+<figcaption>ω: f(n) stays above every constant multiple of g(n), and the gap keeps widening.</figcaption>
+</figure>
+
+<h2 id="relations">10.3 How the five fit together</h2>
+<table>
+  <thead><tr><th>Notation</th><th>Bound</th><th>Tight?</th><th>Limit test</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td>θ(g)</td><td>Above and below</td><td>Yes</td><td>f/g → positive constant</td><td>Exact order of growth</td></tr>
+    <tr><td>O(g)</td><td>Above only</td><td>Maybe</td><td>f/g → constant or 0</td><td>Worst case</td></tr>
+    <tr><td>Ω(g)</td><td>Below only</td><td>Maybe</td><td>f/g → positive constant or ∞</td><td>Best case, lower bound</td></tr>
+    <tr><td>o(g)</td><td>Above, never reached</td><td>No</td><td>f/g → 0</td><td>"Strictly slower growth"</td></tr>
+    <tr><td>ω(g)</td><td>Below, always passed</td><td>No</td><td>f/g → ∞</td><td>"Strictly faster growth"</td></tr>
+  </tbody>
+</table>
+<p>Implications: θ(g) = O(g) ∩ Ω(g); o(g) ⊆ O(g); ω(g) ⊆ Ω(g); f = θ(g) means f = O(g) and f = Ω(g) together.</p>
+<div class="box tip">
+  <div class="box-title">The two worked checks the manual gives</div>
+  <p><strong>Is 2<sup>n+1</sup> = O(2<sup>n</sup>)?</strong> Yes. 2<sup>n+1</sup> = 2 × 2<sup>n</sup>, and a constant factor is allowed, so 2<sup>n</sup> is an upper bound of 2<sup>n+1</sup>.</p>
+  <p><strong>Is 2<sup>2n</sup> = O(2<sup>n</sup>)?</strong> No. 2<sup>2n</sup> = (2<sup>n</sup>)², so the ratio is 2<sup>n</sup>, which grows without limit. No constant c can cover it.</p>
+</div>
+
+<h2 id="past-questions">Past-paper questions on this chapter</h2>
+<p><button id="toggle-answers" class="btn" type="button">Hide all answers</button></p>
+
+<div class="qalist">
+
+<article class="qa" id="pp25-q5">
+  <p class="qa-meta"><span class="tag paper">2024/25 · Q5</span><span class="tag marks">3 marks each · 15 total</span></p>
+  <h3 class="qa-q">With illustrative diagrams and sample equations, briefly explain the following time complexities: (a) θ-notation (b) Big O-notation (c) Ω-notation (d) Small o-notation (e) Small ω-notation.</h3>
+  <details class="qa-answer" open>
+    <summary>Model answer</summary>
+    <div class="answer">
+      <p>Common preamble you can write once at the top: for all five, n is the input size, f(n) is the running time and g(n) is a comparison function; all statements hold for all n ≥ n₀, for some constant n₀.</p>
+
+      <h4>(a) θ-notation — asymptotically tight bound</h4>
+      <p class="m block">θ(g(n)) = { f(n) : ∃ positive constants c₁, c₂, n₀ such that<br>
+0 ≤ c₁g(n) ≤ f(n) ≤ c₂g(n) for all n ≥ n₀ }</p>
+      <p>f(n) is squeezed between two constant multiples of g(n), so f and g grow at the same rate. Example: 3n² + 5n + 2 = θ(n²), because 2n² ≤ 3n² + 5n + 2 ≤ 4n² for n ≥ 6. Used to state the exact order of growth of an algorithm.</p>
+
+      <h4>(b) Big O-notation — asymptotic upper bound</h4>
+      <p class="m block">O(g(n)) = { f(n) : ∃ positive constants c, n₀ such that<br>
+0 ≤ f(n) ≤ c·g(n) for all n ≥ n₀ }</p>
+      <p>f never grows faster than g, up to a constant. Example: 7n + 100 = O(n²) and 7n + 100 = O(n). Used for the <strong>worst-case</strong> running time. θ(g) ⊆ O(g).</p>
+
+      <h4>(c) Ω-notation — asymptotic lower bound</h4>
+      <p class="m block">Ω(g(n)) = { f(n) : ∃ positive constants c, n₀ such that<br>
+0 ≤ c·g(n) ≤ f(n) for all n ≥ n₀ }</p>
+      <p>f grows at least as fast as g. Example: n²/2 − 3n = Ω(n²), and every comparison sort is Ω(n log n). Used for the <strong>best-case</strong> analysis and for proving lower bounds. f = θ(g) exactly when f = O(g) and f = Ω(g).</p>
+
+      <h4>(d) Small o-notation — upper bound that is not tight</h4>
+      <p class="m block">o(g(n)) = { f(n) : for any constant c &gt; 0, ∃ n₀ such that<br>
+0 ≤ f(n) &lt; c·g(n) for all n ≥ n₀ }</p>
+      <p>Equivalently lim f(n)/g(n) = 0: g outgrows f by any factor you like. Example: 2n = o(n²) but 2n² ≠ o(n²). Note the difference from O: <em>some</em> constant c for O, <em>every</em> constant c for o.</p>
+
+      <h4>(e) Small ω-notation — lower bound that is not tight</h4>
+      <p class="m block">ω(g(n)) = { f(n) : for any constant c &gt; 0, ∃ n₀ such that<br>
+0 ≤ c·g(n) &lt; f(n) for all n ≥ n₀ }</p>
+      <p>Equivalently lim f(n)/g(n) = ∞. Example: n²/2 = ω(n) but n²/2 ≠ ω(n²). f = ω(g) if and only if g = o(f).</p>
+
+      <p><strong>Diagrams.</strong> Draw two axes (T against n) and put n₀ on the horizontal axis.</p>
+      <ul>
+        <li>θ: two dashed lines c₁g and c₂g with the f curve between them.</li>
+        <li>O: one dashed line cg with f entirely below it.</li>
+        <li>Ω: one dashed line cg with f entirely above it.</li>
+        <li>o: f below cg and falling further away — the gap widens.</li>
+        <li>ω: f above cg and rising further away — the gap widens.</li>
+      </ul>
+      <p class="markline">Three marks per part: definition (1), example (1), diagram or statement of use (1). Draw the axes and one curve; a rough sketch is enough.</p>
+    </div>
+  </details>
+</article>
+
+</div>
+
+    <nav class="pager" aria-label="Page navigation"><a class="pager-link prev" href="chapter-09.html"><span class="pager-dir">← Previous</span><span class="pager-title">9 · Merge &amp; quicksort analysis</span></a><a class="pager-link next" href="chapter-11.html"><span class="pager-dir">Next →</span><span class="pager-title">11 · Substitution method</span></a></nav>
+  </main>
+</div>
+<footer class="foot">
+  <p>Built from the University of Ibadan DLC course manual for CSC 236, plus the 2020/21, 2023/24 and 2024/25 past papers. Written for revision, not as a substitute for the manual.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>
