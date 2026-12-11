@@ -33,13 +33,15 @@
     var answers = Array.prototype.slice.call(
       document.querySelectorAll("details.qa-answer")
     );
-    var collapsed = false;
     toggle.addEventListener("click", function () {
-      collapsed = !collapsed;
-      answers.forEach(function (d) {
-        d.open = !collapsed;
+      // Open every answer if any is closed; otherwise close them all.
+      var anyClosed = answers.some(function (d) {
+        return !d.open;
       });
-      toggle.textContent = collapsed ? "Reveal all answers" : "Hide all answers";
+      answers.forEach(function (d) {
+        d.open = anyClosed;
+      });
+      toggle.textContent = anyClosed ? "Hide all answers" : "Reveal all answers";
     });
   }
 
